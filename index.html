@@ -88,6 +88,10 @@
                 height: 290px !important;
                 width: 100% !important;
             }
+            .print-subchart-container {
+                height: 175px !important;
+                width: 100% !important;
+            }
             .print-container {
                 max-width: 100% !important;
                 padding: 0 !important;
@@ -140,12 +144,6 @@
                     </svg>
                     Novo Registro
                 </button>
-                <button onclick="loadExampleData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-800 hover:bg-teal-700 border border-teal-600/50 text-white text-sm font-medium transition cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
-                    </svg>
-                    Carregar Exemplo
-                </button>
                 <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-teal-900 text-sm font-semibold transition shadow-sm cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
@@ -163,7 +161,7 @@
     </header>
 
     <!-- Cabeçalho exclusivo para impressão -->
-    <div class="print-only px-2 pb-2 mb-2 border-b-2 border-teal-800 flex items-center justify-between">
+    <div class="hidden print:flex px-2 pb-2 mb-2 border-b-2 border-teal-800 items-center justify-between">
         <div>
             <h1 class="text-lg font-bold text-teal-900 uppercase tracking-wide">Partograma Digital — Acompanhamento Obstétrico</h1>
             <p class="text-xs text-slate-600">Registro gráfico da evolução do trabalho de parto (Fase Ativa)</p>
@@ -250,23 +248,76 @@
                         <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
                         </svg>
-                        Gráfico de Evolução — Dilatação &amp; Descida (DeLee)
+                        Gráfico de Evolução — Dilatação &amp; Altura do Feto (De Lee / Hodge)
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Linhas de Alerta e Ação (+4h) calculadas automaticamente a partir do 1º registro com dilatação ≥ 4 cm (ou hora inicial da fase ativa).
+                        Preenchimento da esquerda para a direita. Linhas de Alerta e Ação (+4h) traçadas apenas para a dilatação a partir do 1º registro com ≥ 4 cm.
                     </p>
                 </div>
                 <!-- Legenda Rápida -->
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
-                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Dilatação (cm)</span>
-                    <span class="flex items-center gap-1.5"><span class="text-purple-700 font-bold text-sm leading-none">×</span> DeLee (-3 a +3)</span>
-                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-amber-500 inline-block"></span> Alerta</span>
-                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-red-600 inline-block"></span> Ação</span>
+                    <span class="flex items-center gap-1.5"><span class="text-blue-600 font-bold text-sm leading-none">▲</span> Dilatação (cm)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-purple-700 bg-white inline-block"></span> De Lee / Hodge</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-amber-600 inline-block"></span> Linha de Alerta</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-red-700 inline-block"></span> Linha de Ação (+4h)</span>
                 </div>
             </div>
 
             <div class="relative w-full h-[360px] sm:h-[420px] print-chart-container">
                 <canvas id="partogramChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 2b. Gráfico de BCF -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                        </svg>
+                        Gráfico de BCF — Batimentos Cardiofetais
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Faixa de normalidade destacada entre 110 e 160 bpm. Pontos fora da faixa ficam marcados em vermelho.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> Normal (110–160)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 inline-block"></span> Alterado</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-amber-500 inline-block"></span> Limites (110/160)</span>
+                </div>
+            </div>
+
+            <div class="relative w-full h-[240px] sm:h-[260px] print-subchart-container">
+                <canvas id="bcfChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 2c. Gráfico de Contrações -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                        </svg>
+                        Gráfico de Contrações (em 10 min)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Frequência de contrações a cada 10 minutos, com cor indicando a intensidade/duração registrada.
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-sky-400 inline-block"></span> Fraca (&lt;20s)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Moderada (20–40s)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-700 inline-block"></span> Forte (&gt;40s)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-slate-400 inline-block"></span> Não informada</span>
+                </div>
+            </div>
+
+            <div class="relative w-full h-[220px] sm:h-[250px] print-subchart-container">
+                <canvas id="contractionsChart"></canvas>
             </div>
         </section>
 
@@ -372,17 +423,20 @@
                                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
                         </div>
                         <div>
-                            <label for="entryDeLee" class="block text-xs font-semibold text-slate-700 mb-1">Plano de DeLee</label>
+                            <label for="entryDeLee" class="block text-xs font-semibold text-slate-700 mb-1">Altura Fetal (De Lee / Hodge)</label>
                             <select id="entryDeLee"
                                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
                                 <option value="">Não informado</option>
-                                <option value="-3">-3 (Alto / Móvel)</option>
-                                <option value="-2">-2</option>
+                                <option value="-4">-AM (Alto / Móvel • Hodge I)</option>
+                                <option value="-3">-3</option>
+                                <option value="-2">-2 (Hodge II)</option>
                                 <option value="-1">-1</option>
-                                <option value="0">0 (Espinhas isquiáticas)</option>
+                                <option value="0">0 (Espinhas isquiáticas • Hodge III)</option>
                                 <option value="1">+1</option>
                                 <option value="2">+2</option>
-                                <option value="3">+3 (Baixo / Coroando)</option>
+                                <option value="3">+3</option>
+                                <option value="4">+4 (Hodge IV)</option>
+                                <option value="5">Vulva (Baixo / Coroando)</option>
                             </select>
                         </div>
                     </div>
@@ -525,6 +579,8 @@
         };
 
         let chartInstance = null;
+        let bcfChartInstance = null;
+        let contractionsChartInstance = null;
 
         // Utilitário: formatar Date para input datetime-local (YYYY-MM-DDTHH:mm)
         function toLocalDatetimeInput(date) {
@@ -546,6 +602,26 @@
             const d = new Date(isoStr);
             if (isNaN(d)) return '—';
             return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+
+        // Utilitário: formatar plano de De Lee e equivalência de Hodge
+        function formatDeLee(val) {
+            if (val === '' || val === null || val === undefined) return '';
+            const n = Number(val);
+            if (isNaN(n)) return String(val);
+            if (n === -4) return '-AM';
+            if (n === 5) return 'Vulva';
+            if (n > 0) return `+${n}`;
+            return `${n}`;
+        }
+
+        function getHodgeLabel(val) {
+            const n = Number(val);
+            if (n === -4) return 'Hodge I';
+            if (n === -2) return 'Hodge II';
+            if (n === 0) return 'Hodge III';
+            if (n === 4) return 'Hodge IV';
+            return '';
         }
 
         // Salvar no localStorage
@@ -690,6 +766,8 @@
             renderStatsAndAlerts(sorted, ref);
             renderTable(sorted, ref);
             renderChart(sorted, ref);
+            renderBcfChart(sorted, ref);
+            renderContractionsChart(sorted, ref);
 
             const pt = document.getElementById('printTimestamp');
             if (pt) {
@@ -789,8 +867,9 @@
             emptyState.classList.add('hidden');
             tbody.innerHTML = sorted.map(entry => {
                 const flags = evaluateEntryStatus(entry, ref);
+                const hodgeText = entry.deLee !== '' && entry.deLee !== null ? getHodgeLabel(entry.deLee) : '';
                 const deLeeText = entry.deLee !== '' && entry.deLee !== null
-                    ? (Number(entry.deLee) > 0 ? `+${entry.deLee}` : `${entry.deLee}`)
+                    ? `${formatDeLee(entry.deLee)}${hodgeText ? ` <span class="text-[10px] font-normal text-slate-400">(${hodgeText.replace('Hodge ', 'H-')})</span>` : ''}`
                     : '—';
 
                 const bcfVal = entry.bcf !== '' && entry.bcf !== null ? `${entry.bcf}` : '—';
@@ -872,18 +951,128 @@
                     rawTime: formatTimeOnly(e.time)
                 }));
 
-            // Linha de Alerta e Linha de Ação
-            const alertLine = [];
-            const actionLine = [];
+            // Linha de Alerta e Linha de Ação (apenas para dilatação)
             const startD = ref.alertStartDilation;
             const startH = ref.alertStartHour;
             const hoursToTen = Math.max(0, 10 - startD);
 
-            alertLine.push({ x: startH, y: startD });
-            alertLine.push({ x: startH + hoursToTen, y: 10 });
+            const partogramReferencePlugin = {
+                id: 'partogramReference',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c, chartArea, scales } = chart;
+                    const xScale = scales.x;
+                    const yDil = scales.yDilation;
+                    if (!chartArea || !xScale || !yDil) return;
 
-            actionLine.push({ x: startH + 4, y: startD });
-            actionLine.push({ x: startH + 4 + hoursToTen, y: 10 });
+                    c.save();
+
+                    // Bordas superior (10 cm) e inferior (0 cm / Vulva) sólidas como no partograma clássico
+                    c.strokeStyle = '#334155';
+                    c.lineWidth = 1.5;
+                    [0, 10].forEach(val => {
+                        const yPos = yDil.getPixelForValue(val);
+                        c.beginPath();
+                        c.moveTo(chartArea.left, yPos);
+                        c.lineTo(chartArea.right, yPos);
+                        c.stroke();
+                    });
+
+                    // Função auxiliar para desenhar diagonal e rótulo
+                    const drawRefLine = (x1, y1, x2, y2, color, label, labelOffsetY) => {
+                        const p1x = xScale.getPixelForValue(x1);
+                        const p1y = yDil.getPixelForValue(y1);
+                        const p2x = xScale.getPixelForValue(x2);
+                        const p2y = yDil.getPixelForValue(y2);
+
+                        c.save();
+                        c.beginPath();
+                        c.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+                        c.clip();
+
+                        c.strokeStyle = color;
+                        c.lineWidth = 2.25;
+                        c.beginPath();
+                        c.moveTo(p1x, p1y);
+                        c.lineTo(p2x, p2y);
+                        c.stroke();
+
+                        // Rótulo no meio do segmento visível
+                        const midX = (Math.max(x1, 0) + Math.min(x2, 16)) / 2;
+                        const slope = (x2 - x1) !== 0 ? (y2 - y1) / (x2 - x1) : 0;
+                        const midY = y1 + (midX - x1) * slope;
+                        const lx = xScale.getPixelForValue(midX);
+                        const ly = yDil.getPixelForValue(midY);
+
+                        if (midX >= 0 && midX <= 16 && x2 > 0 && x1 < 16) {
+                            const angle = Math.atan2(p2y - p1y, p2x - p1x);
+                            c.translate(lx, ly);
+                            c.rotate(angle);
+                            c.font = '600 11px Inter, sans-serif';
+                            c.fillStyle = color;
+                            c.textAlign = 'center';
+                            c.fillText(label, 0, labelOffsetY);
+                        }
+                        c.restore();
+                    };
+
+                    // Linha de Alerta (sólida âmbar)
+                    drawRefLine(startH, startD, startH + hoursToTen, 10, '#d97706', 'Linha de Alerta', -8);
+
+                    // Linha de Ação (+4 horas à direita, sólida vermelha escura)
+                    drawRefLine(startH + 4, startD, startH + 4 + hoursToTen, 10, '#b91c1c', 'Linha de Ação', 15);
+
+                    c.restore();
+                },
+                afterDraw(chart) {
+                    const { ctx: c, chartArea, scales } = chart;
+                    const yDeLee = scales.yDeLee;
+                    if (!chartArea || !yDeLee) return;
+
+                    // Coluna lateral direita: Planos de Hodge (I, II, III, IV)
+                    const hodgeItems = [
+                        { deLee: -4, label: 'I' },
+                        { deLee: -2, label: 'II' },
+                        { deLee: 0, label: 'III' },
+                        { deLee: 4, label: 'IV' }
+                    ];
+
+                    const bracketX = chart.width - 36;
+                    const tickLen = 7;
+                    const topY = yDeLee.getPixelForValue(-4);
+                    const bottomY = yDeLee.getPixelForValue(4);
+
+                    c.save();
+                    // Título "Hodge"
+                    c.font = '700 11px Inter, sans-serif';
+                    c.fillStyle = '#475569';
+                    c.textAlign = 'center';
+                    c.fillText('Hodge', chart.width - 26, Math.max(14, chartArea.top - 10));
+
+                    // Linha vertical principal
+                    c.strokeStyle = '#64748b';
+                    c.lineWidth = 1.5;
+                    c.beginPath();
+                    c.moveTo(bracketX, topY);
+                    c.lineTo(bracketX, bottomY);
+                    c.stroke();
+
+                    // Marcas e algarismos romanos
+                    c.font = '600 11px Inter, sans-serif';
+                    c.fillStyle = '#475569';
+                    c.textAlign = 'left';
+                    c.textBaseline = 'middle';
+                    hodgeItems.forEach(item => {
+                        const py = yDeLee.getPixelForValue(item.deLee);
+                        c.beginPath();
+                        c.moveTo(bracketX, py);
+                        c.lineTo(bracketX + tickLen, py);
+                        c.stroke();
+                        c.fillText(item.label, bracketX + tickLen + 5, py);
+                    });
+
+                    c.restore();
+                }
+            };
 
             if (chartInstance) {
                 chartInstance.destroy();
@@ -891,6 +1080,7 @@
 
             chartInstance = new Chart(ctx, {
                 type: 'line',
+                plugins: [partogramReferencePlugin],
                 data: {
                     datasets: [
                         {
@@ -899,50 +1089,30 @@
                             yAxisID: 'yDilation',
                             borderColor: '#2563eb',
                             backgroundColor: '#2563eb',
+                            pointBorderColor: '#1d4ed8',
+                            pointBorderWidth: 1.5,
                             borderWidth: 2.5,
-                            pointStyle: 'circle',
-                            pointRadius: 5.5,
-                            pointHoverRadius: 7.5,
+                            pointStyle: 'triangle',
+                            pointRadius: 7,
+                            pointHoverRadius: 9,
                             tension: 0,
                             fill: false
                         },
                         {
-                            label: 'Plano de DeLee',
+                            label: 'Altura Fetal (De Lee)',
                             data: deLeePoints,
                             yAxisID: 'yDeLee',
                             borderColor: '#7e22ce',
-                            backgroundColor: '#7e22ce',
+                            backgroundColor: '#ffffff',
+                            pointBackgroundColor: '#ffffff',
+                            pointBorderColor: '#7e22ce',
                             borderWidth: 2,
-                            borderDash: [3, 3],
-                            pointStyle: 'crossRot',
-                            pointRadius: 7,
-                            pointHoverRadius: 9,
+                            borderDash: [4, 4],
+                            pointStyle: 'circle',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
                             pointBorderWidth: 2.5,
                             tension: 0,
-                            fill: false
-                        },
-                        {
-                            label: 'Linha de Alerta',
-                            data: alertLine,
-                            yAxisID: 'yDilation',
-                            borderColor: '#f59e0b',
-                            backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            borderDash: [8, 5],
-                            pointRadius: 0,
-                            pointHoverRadius: 0,
-                            fill: false
-                        },
-                        {
-                            label: 'Linha de Ação',
-                            data: actionLine,
-                            yAxisID: 'yDilation',
-                            borderColor: '#dc2626',
-                            backgroundColor: 'transparent',
-                            borderWidth: 2,
-                            borderDash: [8, 5],
-                            pointRadius: 0,
-                            pointHoverRadius: 0,
                             fill: false
                         }
                     ]
@@ -950,6 +1120,12 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: {
+                        padding: {
+                            top: 18,
+                            right: 54
+                        }
+                    },
                     interaction: {
                         mode: 'nearest',
                         axis: 'x',
@@ -971,11 +1147,12 @@
                                     return `Hora ${xVal.toFixed(1)}h (${realDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
                                 },
                                 label: (item) => {
-                                    if (item.dataset.label === 'Plano de DeLee') {
+                                    if (item.dataset.label === 'Altura Fetal (De Lee)') {
                                         const v = item.parsed.y;
-                                        return `DeLee: ${v > 0 ? '+' + v : v}`;
+                                        const hodge = getHodgeLabel(v);
+                                        return `○ De Lee: ${formatDeLee(v)}${hodge ? ` (${hodge})` : ''}`;
                                     }
-                                    return `${item.dataset.label}: ${item.parsed.y} cm`;
+                                    return `▲ Dilatação: ${item.parsed.y} cm`;
                                 }
                             }
                         }
@@ -996,11 +1173,12 @@
                                 }
                             },
                             grid: {
-                                color: '#e2e8f0'
+                                color: '#cbd5e1',
+                                tickBorderDash: [3, 3]
                             },
                             title: {
                                 display: true,
-                                text: 'Tempo de Evolução (horas) e Horário Real',
+                                text: 'Tempo (horas) e Horário Real',
                                 color: '#0f766e',
                                 font: { size: 11, weight: '600' }
                             }
@@ -1029,22 +1207,289 @@
                         yDeLee: {
                             type: 'linear',
                             position: 'right',
-                            min: -3,
-                            max: 3,
-                            reverse: false,
+                            min: -5,
+                            max: 5,
+                            reverse: true,
                             ticks: {
                                 stepSize: 1,
                                 color: '#7e22ce',
                                 font: { size: 11, weight: '600' },
-                                callback: v => v > 0 ? `+${v}` : `${v}`
+                                callback: v => v === -5 ? '' : formatDeLee(v)
                             },
                             grid: {
                                 drawOnChartArea: false
                             },
                             title: {
                                 display: true,
-                                text: 'Plano de DeLee',
+                                text: 'De Lee',
                                 color: '#7e22ce',
+                                font: { size: 11, weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function buildTimeXAxis(ref) {
+            return {
+                type: 'linear',
+                min: 0,
+                max: 16,
+                ticks: {
+                    stepSize: 1,
+                    color: '#334155',
+                    font: { size: 11, weight: '500' },
+                    callback: function(value) {
+                        const realDate = new Date(ref.startTimeMs + value * 3600000);
+                        const hhmm = realDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                        return [`${value}h`, hhmm];
+                    }
+                },
+                grid: {
+                    color: '#e2e8f0'
+                },
+                title: {
+                    display: true,
+                    text: 'Tempo de Evolução (horas) e Horário Real',
+                    color: '#0f766e',
+                    font: { size: 11, weight: '600' }
+                }
+            };
+        }
+
+        function renderBcfChart(sorted, ref) {
+            const ctx = document.getElementById('bcfChart').getContext('2d');
+
+            const bcfPoints = sorted
+                .filter(e => e.bcf !== '' && e.bcf !== null && !isNaN(Number(e.bcf)))
+                .map(e => ({
+                    x: Math.max(0, (new Date(e.time).getTime() - ref.startTimeMs) / 3600000),
+                    y: Number(e.bcf),
+                    rawTime: formatTimeOnly(e.time)
+                }));
+
+            const values = bcfPoints.map(p => p.y);
+            const yMin = values.length ? Math.min(80, Math.floor((Math.min(...values) - 10) / 10) * 10) : 80;
+            const yMax = values.length ? Math.max(200, Math.ceil((Math.max(...values) + 10) / 10) * 10) : 200;
+
+            const pointColors = bcfPoints.map(p => (p.y < 110 || p.y > 160) ? '#dc2626' : '#059669');
+            const pointRadii = bcfPoints.map(p => (p.y < 110 || p.y > 160) ? 7 : 5.5);
+
+            if (bcfChartInstance) {
+                bcfChartInstance.destroy();
+            }
+
+            const bcfReferenceBandPlugin = {
+                id: 'bcfReferenceBand',
+                beforeDatasetsDraw(chart) {
+                    const { ctx: c, chartArea, scales } = chart;
+                    if (!chartArea || !scales.y) return;
+                    const y160 = scales.y.getPixelForValue(160);
+                    const y110 = scales.y.getPixelForValue(110);
+                    const top = Math.max(chartArea.top, Math.min(y160, chartArea.bottom));
+                    const bottom = Math.min(chartArea.bottom, Math.max(y110, chartArea.top));
+
+                    c.save();
+                    if (bottom > top) {
+                        c.fillStyle = 'rgba(16, 185, 129, 0.09)';
+                        c.fillRect(chartArea.left, top, chartArea.right - chartArea.left, bottom - top);
+                    }
+
+                    c.strokeStyle = '#f59e0b';
+                    c.lineWidth = 1.5;
+                    c.setLineDash([6, 5]);
+                    [110, 160].forEach(val => {
+                        const yPos = scales.y.getPixelForValue(val);
+                        if (yPos >= chartArea.top && yPos <= chartArea.bottom) {
+                            c.beginPath();
+                            c.moveTo(chartArea.left, yPos);
+                            c.lineTo(chartArea.right, yPos);
+                            c.stroke();
+                        }
+                    });
+                    c.restore();
+                }
+            };
+
+            bcfChartInstance = new Chart(ctx, {
+                type: 'line',
+                plugins: [bcfReferenceBandPlugin],
+                data: {
+                    datasets: [
+                        {
+                            label: 'BCF (bpm)',
+                            data: bcfPoints,
+                            borderColor: '#0d9488',
+                            backgroundColor: '#059669',
+                            pointBackgroundColor: pointColors,
+                            pointBorderColor: '#ffffff',
+                            pointBorderWidth: 1.5,
+                            borderWidth: 2.5,
+                            pointRadius: pointRadii,
+                            pointHoverRadius: 8.5,
+                            tension: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: (items) => {
+                                    if (!items.length) return '';
+                                    const xVal = items[0].parsed.x;
+                                    const realDate = new Date(ref.startTimeMs + xVal * 3600000);
+                                    return `Hora ${xVal.toFixed(1)}h (${realDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
+                                },
+                                label: (item) => {
+                                    const v = item.parsed.y;
+                                    let status = 'Normal';
+                                    if (v < 110) status = 'Bradicardia (< 110)';
+                                    else if (v > 160) status = 'Taquicardia (> 160)';
+                                    return `BCF: ${v} bpm (${status})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: buildTimeXAxis(ref),
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            min: yMin,
+                            max: yMax,
+                            ticks: {
+                                stepSize: 10,
+                                color: '#047857',
+                                font: { size: 11, weight: '600' },
+                                callback: v => `${v}`
+                            },
+                            grid: {
+                                color: '#cbd5e1'
+                            },
+                            title: {
+                                display: true,
+                                text: 'BCF (bpm)',
+                                color: '#047857',
+                                font: { size: 11, weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderContractionsChart(sorted, ref) {
+            const ctx = document.getElementById('contractionsChart').getContext('2d');
+
+            const intensityStyles = {
+                'Fraca': { bg: '#38bdf8', border: '#0284c7', label: 'Fraca (< 20s)' },
+                'Moderada': { bg: '#f59e0b', border: '#d97706', label: 'Moderada (20–40s)' },
+                'Forte': { bg: '#0f766e', border: '#115e59', label: 'Forte (> 40s)' }
+            };
+
+            const contractionPoints = sorted
+                .filter(e => e.contractionsFreq !== '' && e.contractionsFreq !== null && e.contractionsFreq !== undefined)
+                .map(e => {
+                    const rawFreq = String(e.contractionsFreq);
+                    const numericFreq = rawFreq === '5+' ? 5 : Number(rawFreq);
+                    const style = intensityStyles[e.contractionsInt] || { bg: '#94a3b8', border: '#64748b', label: 'Não informada' };
+                    return {
+                        x: Math.max(0, (new Date(e.time).getTime() - ref.startTimeMs) / 3600000),
+                        y: numericFreq,
+                        rawFreq,
+                        intensityLabel: style.label,
+                        bgColor: style.bg,
+                        borderColor: style.border
+                    };
+                })
+                .filter(p => !isNaN(p.y));
+
+            if (contractionsChartInstance) {
+                contractionsChartInstance.destroy();
+            }
+
+            contractionsChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Contrações / 10 min',
+                            data: contractionPoints,
+                            backgroundColor: contractionPoints.map(p => p.bgColor),
+                            borderColor: contractionPoints.map(p => p.borderColor),
+                            borderWidth: 1.5,
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            barThickness: 26,
+                            maxBarThickness: 32
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: (items) => {
+                                    if (!items.length) return '';
+                                    const xVal = items[0].parsed.x;
+                                    const realDate = new Date(ref.startTimeMs + xVal * 3600000);
+                                    return `Hora ${xVal.toFixed(1)}h (${realDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
+                                },
+                                label: (item) => {
+                                    const raw = item.raw;
+                                    return [
+                                        `Frequência: ${raw.rawFreq} em 10 min`,
+                                        `Intensidade: ${raw.intensityLabel}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: buildTimeXAxis(ref),
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            min: 0,
+                            max: 6,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#0f766e',
+                                font: { size: 11, weight: '600' },
+                                callback: v => v === 5 ? '5+' : (v <= 4 ? `${v}` : '')
+                            },
+                            grid: {
+                                color: '#cbd5e1'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Contrações / 10 min',
+                                color: '#0f766e',
                                 font: { size: 11, weight: '600' }
                             }
                         }
