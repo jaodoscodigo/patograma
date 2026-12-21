@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Partograma Digital — Acompanhamento Obstétrico</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js via CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Configuração de Tema Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        teal: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Estilos de impressão otimizados para A4 Paisagem */
+        @page {
+            size: A4 landscape;
+            margin: 8mm;
+        }
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                font-size: 11px !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                border-radius: 6px !important;
+                break-inside: avoid;
+                margin-bottom: 8px !important;
+                padding: 10px !important;
+            }
+            .print-chart-container {
+                height: 290px !important;
+                width: 100% !important;
+            }
+            .print-container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            input, select, textarea {
+                border: none !important;
+                border-bottom: 1px solid #94a3b8 !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                padding: 2px 4px !important;
+                box-shadow: none !important;
+            }
+            table {
+                font-size: 9.5px !important;
+            }
+            th, td {
+                padding: 4px 6px !important;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Barra Superior de Navegação e Ações -->
+    <header class="bg-teal-900 text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-700/80 border border-teal-500/40 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-teal-100" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-tight">Partograma Digital</h1>
+                    <p class="text-xs text-teal-200 flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+                        Monitoramento Obstétrico • Salvamento automático local
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-teal-950 font-semibold text-sm transition shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Novo Registro
+                </button>
+                <button onclick="loadExampleData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-800 hover:bg-teal-700 border border-teal-600/50 text-white text-sm font-medium transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+                    </svg>
+                    Carregar Exemplo
+                </button>
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-teal-900 text-sm font-semibold transition shadow-sm cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+                    </svg>
+                    Imprimir / PDF
+                </button>
+                <button onclick="openClearModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-600/90 hover:bg-rose-500 text-white text-sm font-medium transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                    Limpar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cabeçalho exclusivo para impressão -->
+    <div class="print-only px-2 pb-2 mb-2 border-b-2 border-teal-800 flex items-center justify-between">
+        <div>
+            <h1 class="text-lg font-bold text-teal-900 uppercase tracking-wide">Partograma Digital — Acompanhamento Obstétrico</h1>
+            <p class="text-xs text-slate-600">Registro gráfico da evolução do trabalho de parto (Fase Ativa)</p>
+        </div>
+        <div class="text-right text-xs text-slate-600" id="printTimestamp"></div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 print-container">
+
+        <!-- Banner de Alertas Clínicos Automáticos -->
+        <div id="clinicalAlertsContainer" class="hidden space-y-2"></div>
+
+        <!-- 1. Cabeçalho de Identificação da Gestante -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <h2 class="text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+                    </svg>
+                    Identificação da Gestante
+                </h2>
+                <span id="saveStatus" class="text-xs text-slate-400 no-print">Salvo automaticamente</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                <div class="lg:col-span-2">
+                    <label for="patientName" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Nome Completo</label>
+                    <input id="patientName" type="text" placeholder="Ex: Maria Clara Oliveira"
+                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition">
+                </div>
+                <div>
+                    <label for="patientAge" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Idade</label>
+                    <input id="patientAge" type="number" min="10" max="60" placeholder="Ex: 28 anos"
+                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition">
+                </div>
+                <div>
+                    <label for="patientGPA" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">G / P / A</label>
+                    <input id="patientGPA" type="text" placeholder="Ex: G2P1A0"
+                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition">
+                </div>
+                <div>
+                    <label for="patientIG" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">IG (Semanas)</label>
+                    <input id="patientIG" type="text" placeholder="Ex: 39s 4d"
+                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition">
+                </div>
+                <div>
+                    <label for="patientRecord" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Prontuário / Leito</label>
+                    <input id="patientRecord" type="text" placeholder="Ex: 40821 • L-04"
+                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3 pt-3 border-t border-slate-100">
+                <div>
+                    <label for="activePhaseStart" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1">Início da Fase Ativa (Data/Hora)</label>
+                    <input id="activePhaseStart" type="datetime-local"
+                        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 transition">
+                </div>
+                <div class="sm:col-span-2 flex items-end">
+                    <div class="w-full grid grid-cols-3 gap-2 bg-slate-50 rounded-lg p-2 border border-slate-100 text-center">
+                        <div>
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Registros</div>
+                            <div id="statCount" class="text-base font-bold text-teal-800">0</div>
+                        </div>
+                        <div class="border-x border-slate-200">
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Última Dilatação</div>
+                            <div id="statLastDilation" class="text-base font-bold text-blue-700">—</div>
+                        </div>
+                        <div>
+                            <div class="text-[10px] font-semibold uppercase text-slate-400">Último BCF</div>
+                            <div id="statLastBCF" class="text-base font-bold text-slate-700">—</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Gráfico Interativo do Partograma -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 print-card">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+                        </svg>
+                        Gráfico de Evolução — Dilatação &amp; Descida (DeLee)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Linhas de Alerta e Ação (+4h) calculadas automaticamente a partir do 1º registro com dilatação ≥ 4 cm (ou hora inicial da fase ativa).
+                    </p>
+                </div>
+                <!-- Legenda Rápida -->
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> Dilatação (cm)</span>
+                    <span class="flex items-center gap-1.5"><span class="text-purple-700 font-bold text-sm leading-none">×</span> DeLee (-3 a +3)</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-amber-500 inline-block"></span> Alerta</span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-dashed border-red-600 inline-block"></span> Ação</span>
+                </div>
+            </div>
+
+            <div class="relative w-full h-[360px] sm:h-[420px] print-chart-container">
+                <canvas id="partogramChart"></canvas>
+            </div>
+        </section>
+
+        <!-- 3. Tabela Cronológica de Registros -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden print-card">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-bold text-teal-900 uppercase tracking-wider flex items-center gap-2">
+                        <svg class="w-4 h-4 text-teal-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 12h16.5m-16.5 3.75h16.5M3.75 19.5h16.5M5.625 4.5h12.75a1.875 1.875 0 010 3.75H5.625a1.875 1.875 0 010-3.75z" />
+                        </svg>
+                        Tabela Cronológica de Evolução Clínica
+                    </h2>
+                </div>
+                <button onclick="openEntryModal()" class="no-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold transition cursor-pointer self-start sm:self-auto">
+                    + Adicionar Exame
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-3 font-semibold whitespace-nowrap">Hora</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">Dilatação</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">DeLee</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">BCF (bpm)</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">Bolsa / Líq.</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">Contrações (10')</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">Ocitocina</th>
+                            <th class="py-3 px-2 font-semibold whitespace-nowrap">Sinais Vitais</th>
+                            <th class="py-3 px-3 font-semibold">Observações / Alertas</th>
+                            <th class="py-3 px-3 font-semibold text-right no-print">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody" class="divide-y divide-slate-100 text-sm">
+                        <!-- Preenchido via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Estado Vazio -->
+            <div id="emptyState" class="py-12 px-4 text-center hidden">
+                <div class="w-12 h-12 mx-auto rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <p class="text-sm font-semibold text-slate-700">Nenhum exame registrado ainda</p>
+                <p class="text-xs text-slate-500 mt-1 mb-4">Adicione o primeiro registro de evolução ou carregue um caso de exemplo para visualizar o partograma.</p>
+                <div class="flex items-center justify-center gap-2 no-print">
+                    <button onclick="openEntryModal()" class="px-3.5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold transition cursor-pointer">
+                        Registrar Exame
+                    </button>
+                    <button onclick="loadExampleData()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
+                        Carregar Exemplo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Legenda de Referência Clínica (Rodapé Técnico) -->
+        <footer class="text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 pb-4 px-1">
+            <div>
+                <strong>Legenda Bolsa/Líq.:</strong> I = Íntegra • R/C = Rota/Claro • R/M = Rota/Meconial • R/S = Rota/Sanguinolento
+            </div>
+            <div>
+                <strong>BCF Normal:</strong> 110–160 bpm • <strong>Progressão esperada:</strong> ≥ 1 cm/hora na fase ativa
+            </div>
+        </footer>
+    </main>
+
+    <!-- Modal de Registro / Edição de Evolução -->
+    <div id="entryModal" class="fixed inset-0 z-50 hidden no-print" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm transition-opacity" onclick="closeEntryModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+                <div class="sticky top-0 bg-white px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                    <div>
+                        <h3 id="modalTitle" class="text-base font-bold text-teal-900">Novo Registro de Evolução</h3>
+                        <p class="text-xs text-slate-500">Preencha os parâmetros do exame obstétrico atual.</p>
+                    </div>
+                    <button onclick="closeEntryModal()" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <form id="entryForm" onsubmit="handleEntrySubmit(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="entryId">
+
+                    <!-- Linha 1: Hora, Dilatação, DeLee -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="entryTime" class="block text-xs font-semibold text-slate-700 mb-1">Data e Hora do Exame *</label>
+                            <input id="entryTime" type="datetime-local" required
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="entryDilation" class="block text-xs font-semibold text-slate-700 mb-1">Dilatação Cervical (cm) *</label>
+                            <input id="entryDilation" type="number" step="0.5" min="0" max="10" required placeholder="0 a 10"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="entryDeLee" class="block text-xs font-semibold text-slate-700 mb-1">Plano de DeLee</label>
+                            <select id="entryDeLee"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                                <option value="">Não informado</option>
+                                <option value="-3">-3 (Alto / Móvel)</option>
+                                <option value="-2">-2</option>
+                                <option value="-1">-1</option>
+                                <option value="0">0 (Espinhas isquiáticas)</option>
+                                <option value="1">+1</option>
+                                <option value="2">+2</option>
+                                <option value="3">+3 (Baixo / Coroando)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Linha 2: BCF, Bolsa/Líquido -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="entryBCF" class="block text-xs font-semibold text-slate-700 mb-1">BCF (bpm)</label>
+                            <input id="entryBCF" type="number" min="40" max="240" placeholder="Normal: 110 a 160"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                        </div>
+                        <div>
+                            <label for="entryMembranes" class="block text-xs font-semibold text-slate-700 mb-1">Bolsa e Líquido Amniótico</label>
+                            <select id="entryMembranes"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                                <option value="I">I — Íntegra</option>
+                                <option value="R/C">R/C — Rota / Claro</option>
+                                <option value="R/M">R/M — Rota / Meconial</option>
+                                <option value="R/S">R/S — Rota / Sanguinolento</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Linha 3: Contrações e Ocitocina -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="entryContractionsFreq" class="block text-xs font-semibold text-slate-700 mb-1">Contrações em 10 min</label>
+                            <select id="entryContractionsFreq"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                                <option value="">—</option>
+                                <option value="0">0</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5+">5 ou mais</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="entryContractionsInt" class="block text-xs font-semibold text-slate-700 mb-1">Intensidade / Duração</label>
+                            <select id="entryContractionsInt"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                                <option value="">—</option>
+                                <option value="Fraca">Fraca (&lt; 20s)</option>
+                                <option value="Moderada">Moderada (20–40s)</option>
+                                <option value="Forte">Forte (&gt; 40s)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="entryOxytocin" class="block text-xs font-semibold text-slate-700 mb-1">Ocitocina</label>
+                            <input id="entryOxytocin" type="text" placeholder="Ex: 4 mUI/min ou 8 gts/min"
+                                class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                        </div>
+                    </div>
+
+                    <!-- Linha 4: Sinais Vitais Maternos -->
+                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Sinais Vitais Maternos</div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label for="entryPA" class="block text-xs font-medium text-slate-600 mb-1">PA (mmHg)</label>
+                                <input id="entryPA" type="text" placeholder="120/80"
+                                    class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label for="entryFC" class="block text-xs font-medium text-slate-600 mb-1">FC (bpm)</label>
+                                <input id="entryFC" type="number" placeholder="78"
+                                    class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                            </div>
+                            <div>
+                                <label for="entryTemp" class="block text-xs font-medium text-slate-600 mb-1">Temp (°C)</label>
+                                <input id="entryTemp" type="number" step="0.1" placeholder="36.5"
+                                    class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Linha 5: Observações -->
+                    <div>
+                        <label for="entryNotes" class="block text-xs font-semibold text-slate-700 mb-1">Observações / Medicações</label>
+                        <textarea id="entryNotes" rows="2" placeholder="Analgesia, deambulação, condutas clínicas, etc."
+                            class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 resize-none"></textarea>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                        <button type="button" onclick="closeEntryModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer">
+                            Salvar Registro
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação para Limpar Dados -->
+    <div id="clearModal" class="fixed inset-0 z-50 hidden no-print" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeClearModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full p-6">
+                <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                    </svg>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">Iniciar novo partograma?</h3>
+                <p class="text-sm text-slate-600 mt-1">
+                    Todos os dados de identificação da gestante e os registros da tabela atual serão apagados permanentemente deste navegador.
+                </p>
+                <div class="mt-5 flex items-center justify-end gap-2">
+                    <button onclick="closeClearModal()" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button onclick="confirmClearAll()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition cursor-pointer">
+                        Sim, Limpar Tudo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // Estado da Aplicação & Persistência no localStorage
+        // ============================================================
+        const STORAGE_KEY = 'partograma_digital_v1';
+
+        let appState = {
+            patient: {
+                name: '',
+                age: '',
+                gpa: '',
+                ig: '',
+                record: '',
+                activePhaseStart: ''
+            },
+            entries: []
+        };
+
+        let chartInstance = null;
+
+        // Utilitário: formatar Date para input datetime-local (YYYY-MM-DDTHH:mm)
+        function toLocalDatetimeInput(date) {
+            const pad = n => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        }
+
+        // Utilitário: formatar apenas HH:mm
+        function formatTimeOnly(isoStr) {
+            if (!isoStr) return '—';
+            const d = new Date(isoStr);
+            if (isNaN(d)) return '—';
+            return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // Utilitário: formatar dd/mm HH:mm
+        function formatDateTimeShort(isoStr) {
+            if (!isoStr) return '—';
+            const d = new Date(isoStr);
+            if (isNaN(d)) return '—';
+            return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })} ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+        }
+
+        // Salvar no localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                const statusEl = document.getElementById('saveStatus');
+                if (statusEl) {
+                    const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    statusEl.textContent = `Salvo às ${now}`;
+                }
+            } catch (e) {
+                console.error('Erro ao salvar no localStorage:', e);
+            }
+        }
+
+        // Carregar do localStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.patient && Array.isArray(parsed.entries)) {
+                        appState = parsed;
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.error('Erro ao carregar do localStorage:', e);
+            }
+        }
+
+        // Sincronizar campos do cabeçalho com appState
+        function syncPatientInputsFromState() {
+            document.getElementById('patientName').value = appState.patient.name || '';
+            document.getElementById('patientAge').value = appState.patient.age || '';
+            document.getElementById('patientGPA').value = appState.patient.gpa || '';
+            document.getElementById('patientIG').value = appState.patient.ig || '';
+            document.getElementById('patientRecord').value = appState.patient.record || '';
+            document.getElementById('activePhaseStart').value = appState.patient.activePhaseStart || '';
+        }
+
+        function bindPatientInputListeners() {
+            const mapping = {
+                patientName: 'name',
+                patientAge: 'age',
+                patientGPA: 'gpa',
+                patientIG: 'ig',
+                patientRecord: 'record',
+                activePhaseStart: 'activePhaseStart'
+            };
+            Object.entries(mapping).forEach(([elId, key]) => {
+                document.getElementById(elId).addEventListener('input', (e) => {
+                    appState.patient[key] = e.target.value;
+                    saveState();
+                    if (key === 'activePhaseStart') {
+                        renderAll();
+                    }
+                });
+            });
+        }
+
+        // ============================================================
+        // Cálculos Clínicos (Tempo 0h, Linhas de Alerta e Ação)
+        // ============================================================
+        function getSortedEntries() {
+            return [...appState.entries].sort((a, b) => new Date(a.time) - new Date(b.time));
+        }
+
+        // Determina o marco zero (0h) do gráfico e o ponto inicial da Linha de Alerta
+        function getChartReference(sorted) {
+            let startTimeMs = null;
+            if (appState.patient.activePhaseStart) {
+                const parsed = new Date(appState.patient.activePhaseStart).getTime();
+                if (!isNaN(parsed)) startTimeMs = parsed;
+            }
+            if (!startTimeMs && sorted.length > 0) {
+                startTimeMs = new Date(sorted[0].time).getTime();
+            }
+            if (!startTimeMs) {
+                startTimeMs = new Date().setMinutes(0, 0, 0);
+            }
+
+            // Primeiro registro com dilatação >= 4 cm (fase ativa)
+            const firstActive = sorted.find(e => Number(e.dilation) >= 4);
+            let alertStartHour = 0;
+            let alertStartDilation = 4;
+
+            if (firstActive) {
+                alertStartHour = Math.max(0, (new Date(firstActive.time).getTime() - startTimeMs) / 3600000);
+                alertStartDilation = Number(firstActive.dilation);
+            } else if (sorted.length > 0 && Number(sorted[0].dilation) >= 4) {
+                alertStartHour = 0;
+                alertStartDilation = Number(sorted[0].dilation);
+            }
+
+            return { startTimeMs, alertStartHour, alertStartDilation, hasActiveStart: !!firstActive };
+        }
+
+        // Calcula o valor esperado da Linha de Alerta e Linha de Ação para uma hora X
+        // Progressão padrão OMS/MS: 1 cm por hora
+        function evaluateEntryStatus(entry, ref) {
+            const flags = {
+                bcfLow: false,
+                bcfHigh: false,
+                crossedAlert: false,
+                crossedAction: false
+            };
+
+            const bcf = entry.bcf !== '' && entry.bcf !== null ? Number(entry.bcf) : null;
+            if (bcf !== null) {
+                if (bcf < 110) flags.bcfLow = true;
+                if (bcf > 160) flags.bcfHigh = true;
+            }
+
+            if (ref.hasActiveStart && Number(entry.dilation) >= 4) {
+                const hour = (new Date(entry.time).getTime() - ref.startTimeMs) / 3600000;
+                // Linha de Alerta: d(h) = alertStartDilation + (h - alertStartHour)
+                const alertExpected = ref.alertStartDilation + (hour - ref.alertStartHour);
+                // Linha de Ação: 4h à direita -> d(h) = alertStartDilation + (h - alertStartHour - 4)
+                const actionExpected = alertExpected - 4;
+
+                // Se dilatação atual estiver abaixo da linha (com pequena tolerância de ponto flutuante)
+                if (hour > ref.alertStartHour + 0.05 && Number(entry.dilation) < Math.min(10, alertExpected) - 0.05) {
+                    flags.crossedAlert = true;
+                }
+                if (hour > ref.alertStartHour + 4.05 && Number(entry.dilation) < Math.min(10, actionExpected) - 0.05) {
+                    flags.crossedAction = true;
+                }
+            }
+
+            return flags;
+        }
+
+        // ============================================================
+        // Renderização Principal
+        // ============================================================
+        function renderAll() {
+            const sorted = getSortedEntries();
+            const ref = getChartReference(sorted);
+
+            renderStatsAndAlerts(sorted, ref);
+            renderTable(sorted, ref);
+            renderChart(sorted, ref);
+
+            const pt = document.getElementById('printTimestamp');
+            if (pt) {
+                pt.textContent = `Impresso em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+            }
+        }
+
+        function renderStatsAndAlerts(sorted, ref) {
+            document.getElementById('statCount').textContent = sorted.length;
+
+            const last = sorted.length > 0 ? sorted[sorted.length - 1] : null;
+            document.getElementById('statLastDilation').textContent = last ? `${last.dilation} cm` : '—';
+
+            const lastBcfEl = document.getElementById('statLastBCF');
+            if (last && last.bcf !== '' && last.bcf !== null) {
+                const b = Number(last.bcf);
+                lastBcfEl.textContent = `${b} bpm`;
+                lastBcfEl.className = (b < 110 || b > 160)
+                    ? 'text-base font-bold text-rose-600'
+                    : 'text-base font-bold text-emerald-700';
+            } else {
+                lastBcfEl.textContent = '—';
+                lastBcfEl.className = 'text-base font-bold text-slate-700';
+            }
+
+            // Construir banners de alerta clínico
+            const alerts = [];
+            let anyAction = false;
+            let anyAlert = false;
+            let anyBcfAlert = false;
+
+            sorted.forEach(entry => {
+                const f = evaluateEntryStatus(entry, ref);
+                if (f.crossedAction) anyAction = true;
+                else if (f.crossedAlert) anyAlert = true;
+                if (f.bcfLow || f.bcfHigh) anyBcfAlert = true;
+            });
+
+            if (anyAction) {
+                alerts.push({
+                    type: 'danger',
+                    title: 'Linha de Ação Cruzada',
+                    text: 'A curva de dilatação cervical ultrapassou a Linha de Ação (4h à direita da Linha de Alerta). Recomenda-se reavaliação médica imediata da evolução do parto.'
+                });
+            } else if (anyAlert) {
+                alerts.push({
+                    type: 'warning',
+                    title: 'Linha de Alerta Cruzada',
+                    text: 'A curva de dilatação cruzou a Linha de Alerta (progressão < 1 cm/hora). Intensificar vigilância clínica materno-fetal.'
+                });
+            }
+
+            if (anyBcfAlert) {
+                alerts.push({
+                    type: 'danger',
+                    title: 'Alerta de BCF Fora da Faixa Normal',
+                    text: 'Há registro(s) de Batimentos Cardiofetais (BCF) abaixo de 110 bpm ou acima de 160 bpm. Verificar vitalidade fetal.'
+                });
+            }
+
+            const container = document.getElementById('clinicalAlertsContainer');
+            if (alerts.length === 0) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+            } else {
+                container.classList.remove('hidden');
+                container.innerHTML = alerts.map(a => {
+                    const isDanger = a.type === 'danger';
+                    const cls = isDanger
+                        ? 'bg-rose-50 border-rose-200 text-rose-900'
+                        : 'bg-amber-50 border-amber-200 text-amber-900';
+                    const iconCls = isDanger ? 'text-rose-600' : 'text-amber-600';
+                    return `
+                        <div class="flex items-start gap-3 px-4 py-3 rounded-xl border ${cls} shadow-sm">
+                            <svg class="w-5 h-5 shrink-0 mt-0.5 ${iconCls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                            </svg>
+                            <div class="text-xs sm:text-sm">
+                                <strong class="font-bold">${a.title}:</strong> ${a.text}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function renderTable(sorted, ref) {
+            const tbody = document.getElementById('recordsTableBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (sorted.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = sorted.map(entry => {
+                const flags = evaluateEntryStatus(entry, ref);
+                const deLeeText = entry.deLee !== '' && entry.deLee !== null
+                    ? (Number(entry.deLee) > 0 ? `+${entry.deLee}` : `${entry.deLee}`)
+                    : '—';
+
+                const bcfVal = entry.bcf !== '' && entry.bcf !== null ? `${entry.bcf}` : '—';
+                const bcfBadge = (flags.bcfLow || flags.bcfHigh)
+                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">${bcfVal} !</span>`
+                    : `<span class="font-medium text-slate-700">${bcfVal}</span>`;
+
+                const membraneLabels = {
+                    'I': '<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">I</span>',
+                    'R/C': '<span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-xs font-semibold">R/C</span>',
+                    'R/M': '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-semibold">R/M</span>',
+                    'R/S': '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-xs font-semibold">R/S</span>'
+                };
+
+                const contText = entry.contractionsFreq
+                    ? `${entry.contractionsFreq}x${entry.contractionsInt ? ` <span class="text-xs text-slate-500">(${entry.contractionsInt})</span>` : ''}`
+                    : '—';
+
+                const vitalsParts = [];
+                if (entry.pa) vitalsParts.push(`PA ${entry.pa}`);
+                if (entry.fc) vitalsParts.push(`FC ${entry.fc}`);
+                if (entry.temp) vitalsParts.push(`${entry.temp}°C`);
+                const vitalsText = vitalsParts.length > 0 ? vitalsParts.join(' • ') : '—';
+
+                let alertBadges = '';
+                if (flags.crossedAction) {
+                    alertBadges += `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-200">AÇÃO</span>`;
+                } else if (flags.crossedAlert) {
+                    alertBadges += `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">ALERTA</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-teal-900">${formatDateTimeShort(entry.time)}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap font-bold text-blue-700">${entry.dilation} cm</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap font-semibold text-purple-700">${deLeeText}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap">${bcfBadge}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap">${membraneLabels[entry.membranes] || '—'}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap text-slate-700">${contText}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap text-slate-700 text-xs">${entry.oxytocin || '—'}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap text-slate-600 text-xs">${vitalsText}</td>
+                        <td class="py-2.5 px-3 text-xs text-slate-600 max-w-xs">
+                            ${alertBadges}
+                            <span>${entry.notes || ''}</span>
+                        </td>
+                        <td class="py-2.5 px-3 whitespace-nowrap text-right no-print">
+                            <button onclick="openEntryModal('${entry.id}')" title="Editar" class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                                </svg>
+                            </button>
+                            <button onclick="deleteEntry('${entry.id}')" title="Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                                </svg>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderChart(sorted, ref) {
+            const ctx = document.getElementById('partogramChart').getContext('2d');
+
+            // Dados de Dilatação (eixo Y esquerdo)
+            const dilationPoints = sorted.map(e => ({
+                x: Math.max(0, (new Date(e.time).getTime() - ref.startTimeMs) / 3600000),
+                y: Number(e.dilation),
+                rawTime: formatTimeOnly(e.time)
+            }));
+
+            // Dados de Descida / DeLee (eixo Y direito)
+            const deLeePoints = sorted
+                .filter(e => e.deLee !== '' && e.deLee !== null)
+                .map(e => ({
+                    x: Math.max(0, (new Date(e.time).getTime() - ref.startTimeMs) / 3600000),
+                    y: Number(e.deLee),
+                    rawTime: formatTimeOnly(e.time)
+                }));
+
+            // Linha de Alerta e Linha de Ação
+            const alertLine = [];
+            const actionLine = [];
+            const startD = ref.alertStartDilation;
+            const startH = ref.alertStartHour;
+            const hoursToTen = Math.max(0, 10 - startD);
+
+            alertLine.push({ x: startH, y: startD });
+            alertLine.push({ x: startH + hoursToTen, y: 10 });
+
+            actionLine.push({ x: startH + 4, y: startD });
+            actionLine.push({ x: startH + 4 + hoursToTen, y: 10 });
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [
+                        {
+                            label: 'Dilatação (cm)',
+                            data: dilationPoints,
+                            yAxisID: 'yDilation',
+                            borderColor: '#2563eb',
+                            backgroundColor: '#2563eb',
+                            borderWidth: 2.5,
+                            pointStyle: 'circle',
+                            pointRadius: 5.5,
+                            pointHoverRadius: 7.5,
+                            tension: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Plano de DeLee',
+                            data: deLeePoints,
+                            yAxisID: 'yDeLee',
+                            borderColor: '#7e22ce',
+                            backgroundColor: '#7e22ce',
+                            borderWidth: 2,
+                            borderDash: [3, 3],
+                            pointStyle: 'crossRot',
+                            pointRadius: 7,
+                            pointHoverRadius: 9,
+                            pointBorderWidth: 2.5,
+                            tension: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Linha de Alerta',
+                            data: alertLine,
+                            yAxisID: 'yDilation',
+                            borderColor: '#f59e0b',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [8, 5],
+                            pointRadius: 0,
+                            pointHoverRadius: 0,
+                            fill: false
+                        },
+                        {
+                            label: 'Linha de Ação',
+                            data: actionLine,
+                            yAxisID: 'yDilation',
+                            borderColor: '#dc2626',
+                            backgroundColor: 'transparent',
+                            borderWidth: 2,
+                            borderDash: [8, 5],
+                            pointRadius: 0,
+                            pointHoverRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'nearest',
+                        axis: 'x',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                title: (items) => {
+                                    if (!items.length) return '';
+                                    const xVal = items[0].parsed.x;
+                                    const realDate = new Date(ref.startTimeMs + xVal * 3600000);
+                                    return `Hora ${xVal.toFixed(1)}h (${realDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })})`;
+                                },
+                                label: (item) => {
+                                    if (item.dataset.label === 'Plano de DeLee') {
+                                        const v = item.parsed.y;
+                                        return `DeLee: ${v > 0 ? '+' + v : v}`;
+                                    }
+                                    return `${item.dataset.label}: ${item.parsed.y} cm`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: 0,
+                            max: 16,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#334155',
+                                font: { size: 11, weight: '500' },
+                                callback: function(value) {
+                                    const realDate = new Date(ref.startTimeMs + value * 3600000);
+                                    const hhmm = realDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                                    return [`${value}h`, hhmm];
+                                }
+                            },
+                            grid: {
+                                color: '#e2e8f0'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Tempo de Evolução (horas) e Horário Real',
+                                color: '#0f766e',
+                                font: { size: 11, weight: '600' }
+                            }
+                        },
+                        yDilation: {
+                            type: 'linear',
+                            position: 'left',
+                            min: 0,
+                            max: 10,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#1d4ed8',
+                                font: { size: 11, weight: '600' },
+                                callback: v => `${v} cm`
+                            },
+                            grid: {
+                                color: '#cbd5e1'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Dilatação Cervical (cm)',
+                                color: '#1d4ed8',
+                                font: { size: 11, weight: '600' }
+                            }
+                        },
+                        yDeLee: {
+                            type: 'linear',
+                            position: 'right',
+                            min: -3,
+                            max: 3,
+                            reverse: false,
+                            ticks: {
+                                stepSize: 1,
+                                color: '#7e22ce',
+                                font: { size: 11, weight: '600' },
+                                callback: v => v > 0 ? `+${v}` : `${v}`
+                            },
+                            grid: {
+                                drawOnChartArea: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Plano de DeLee',
+                                color: '#7e22ce',
+                                font: { size: 11, weight: '600' }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ============================================================
+        // Modal de Registro / Edição
+        // ============================================================
+        function openEntryModal(editId = null) {
+            const modal = document.getElementById('entryModal');
+            const title = document.getElementById('modalTitle');
+            document.getElementById('entryForm').reset();
+            document.getElementById('entryId').value = '';
+
+            if (editId) {
+                const entry = appState.entries.find(e => e.id === editId);
+                if (entry) {
+                    title.textContent = 'Editar Registro de Evolução';
+                    document.getElementById('entryId').value = entry.id;
+                    document.getElementById('entryTime').value = entry.time;
+                    document.getElementById('entryDilation').value = entry.dilation;
+                    document.getElementById('entryDeLee').value = entry.deLee !== null ? entry.deLee : '';
+                    document.getElementById('entryBCF').value = entry.bcf !== null ? entry.bcf : '';
+                    document.getElementById('entryMembranes').value = entry.membranes || 'I';
+                    document.getElementById('entryContractionsFreq').value = entry.contractionsFreq || '';
+                    document.getElementById('entryContractionsInt').value = entry.contractionsInt || '';
+                    document.getElementById('entryOxytocin').value = entry.oxytocin || '';
+                    document.getElementById('entryPA').value = entry.pa || '';
+                    document.getElementById('entryFC').value = entry.fc || '';
+                    document.getElementById('entryTemp').value = entry.temp || '';
+                    document.getElementById('entryNotes').value = entry.notes || '';
+                }
+            } else {
+                title.textContent = 'Novo Registro de Evolução';
+                // Sugerir próxima hora automaticamente
+                const sorted = getSortedEntries();
+                let defaultDate = new Date();
+                if (sorted.length > 0) {
+                    defaultDate = new Date(new Date(sorted[sorted.length - 1].time).getTime() + 3600000);
+                } else if (appState.patient.activePhaseStart) {
+                    defaultDate = new Date(appState.patient.activePhaseStart);
+                }
+                document.getElementById('entryTime').value = toLocalDatetimeInput(defaultDate);
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeEntryModal() {
+            document.getElementById('entryModal').classList.add('hidden');
+        }
+
+        function handleEntrySubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('entryId').value || `rec_${Date.now()}`;
+            const newEntry = {
+                id,
+                time: document.getElementById('entryTime').value,
+                dilation: parseFloat(document.getElementById('entryDilation').value),
+                deLee: document.getElementById('entryDeLee').value,
+                bcf: document.getElementById('entryBCF').value,
+                membranes: document.getElementById('entryMembranes').value,
+                contractionsFreq: document.getElementById('entryContractionsFreq').value,
+                contractionsInt: document.getElementById('entryContractionsInt').value,
+                oxytocin: document.getElementById('entryOxytocin').value.trim(),
+                pa: document.getElementById('entryPA').value.trim(),
+                fc: document.getElementById('entryFC').value,
+                temp: document.getElementById('entryTemp').value,
+                notes: document.getElementById('entryNotes').value.trim()
+            };
+
+            const existingIdx = appState.entries.findIndex(item => item.id === id);
+            if (existingIdx >= 0) {
+                appState.entries[existingIdx] = newEntry;
+            } else {
+                appState.entries.push(newEntry);
+            }
+
+            // Se não houver hora inicial da fase ativa definida e este for >= 4 cm, preencher automaticamente
+            if (!appState.patient.activePhaseStart && newEntry.dilation >= 4) {
+                appState.patient.activePhaseStart = newEntry.time;
+                document.getElementById('activePhaseStart').value = newEntry.time;
+            }
+
+            saveState();
+            closeEntryModal();
+            renderAll();
+        }
+
+        function deleteEntry(id) {
+            appState.entries = appState.entries.filter(item => item.id !== id);
+            saveState();
+            renderAll();
+        }
+
+        // ============================================================
+        // Limpar Dados & Carregar Exemplo
+        // ============================================================
+        function openClearModal() {
+            document.getElementById('clearModal').classList.remove('hidden');
+        }
+
+        function closeClearModal() {
+            document.getElementById('clearModal').classList.add('hidden');
+        }
+
+        function confirmClearAll() {
+            appState = {
+                patient: { name: '', age: '', gpa: '', ig: '', record: '', activePhaseStart: '' },
+                entries: []
+            };
+            saveState();
+            syncPatientInputsFromState();
+            renderAll();
+            closeClearModal();
+        }
+
+        function loadExampleData() {
+            const base = new Date();
+            base.setMinutes(0, 0, 0);
+            base.setHours(base.getHours() - 6);
+
+            const addHours = (h) => toLocalDatetimeInput(new Date(base.getTime() + h * 3600000));
+
+            appState = {
+                patient: {
+                    name: 'Camila Fernandes Souza',
+                    age: '27',
+                    gpa: 'G1P0A0',
+                    ig: '39s 2d',
+                    record: 'PR-20489 / Leito 03',
+                    activePhaseStart: addHours(0)
+                },
+                entries: [
+                    {
+                        id: 'ex_1', time: addHours(0), dilation: 4, deLee: '-2', bcf: '138',
+                        membranes: 'I', contractionsFreq: '3', contractionsInt: 'Moderada',
+                        oxytocin: '', pa: '120/78', fc: '82', temp: '36.4',
+                        notes: 'Admissão na fase ativa. Orientada deambulação e exercícios respiratórios.'
+                    },
+                    {
+                        id: 'ex_2', time: addHours(1), dilation: 5, deLee: '-2', bcf: '142',
+                        membranes: 'I', contractionsFreq: '3', contractionsInt: 'Moderada',
+                        oxytocin: '', pa: '118/76', fc: '80', temp: '36.5',
+                        notes: 'Boa evolução, paciente confortável.'
+                    },
+                    {
+                        id: 'ex_3', time: addHours(2), dilation: 6, deLee: '-1', bcf: '135',
+                        membranes: 'R/C', contractionsFreq: '4', contractionsInt: 'Forte',
+                        oxytocin: '', pa: '122/80', fc: '86', temp: '36.5',
+                        notes: 'Amniorrexe espontânea com líquido claro.'
+                    },
+                    {
+                        id: 'ex_4', time: addHours(3.5), dilation: 6.5, deLee: '-1', bcf: '148',
+                        membranes: 'R/C', contractionsFreq: '3', contractionsInt: 'Moderada',
+                        oxytocin: '4 mUI/min', pa: '124/82', fc: '88', temp: '36.6',
+                        notes: 'Desaceleração da dilatação (cruzou linha de alerta). Iniciada ocitocina em dose baixa.'
+                    },
+                    {
+                        id: 'ex_5', time: addHours(5), dilation: 8, deLee: '0', bcf: '132',
+                        membranes: 'R/C', contractionsFreq: '4', contractionsInt: 'Forte',
+                        oxytocin: '6 mUI/min', pa: '120/78', fc: '90', temp: '36.6',
+                        notes: 'Boa resposta à ocitocina. Apresentação cefálica fletida.'
+                    },
+                    {
+                        id: 'ex_6', time: addHours(6), dilation: 10, deLee: '+2', bcf: '128',
+                        membranes: 'R/C', contractionsFreq: '5+', contractionsInt: 'Forte',
+                        oxytocin: '6 mUI/min', pa: '126/80', fc: '94', temp: '36.7',
+                        notes: 'Dilatação total! Encaminhada para período expulsivo.'
+                    }
+                ]
+            };
+
+            saveState();
+            syncPatientInputsFromState();
+            renderAll();
+        }
+
+        // Inicialização
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            syncPatientInputsFromState();
+            bindPatientInputListeners();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
