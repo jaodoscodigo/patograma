@@ -13,7 +13,7 @@ Desenvolvida com foco em simplicidade, clareza visual clínica e uso direto no n
   - Eixo X com tempo de evolução em horas (`0h` a `16h`) e horário real correspondente.
   - Eixo Y esquerdo para **Dilatação Cervical** (`0` a `10 cm`).
   - Eixo Y direito para **Plano de DeLee** (`-3` a `+3`).
-  - Cálculo automático da **Linha de Alerta** (progressão esperada de `1 cm/hora` a partir do 1º registro com dilatação $\ge 4\text{ cm}$).
+  - Cálculo automático da **Linha de Alerta** (progressão esperada de `1 cm/hora` iniciando 1 hora após o 1º registro com dilatação $\ge 4\text{ cm}$).
   - Cálculo automático da **Linha de Ação** (`4 horas` à direita da Linha de Alerta).
 - **Registro e Edição de Exames (Modal):**
   - Data e hora do exame

@@ -251,7 +251,7 @@
                         Gráfico de Evolução — Dilatação &amp; Altura do Feto (De Lee / Hodge)
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5">
-                        Preenchimento da esquerda para a direita. Linhas de Alerta e Ação (+4h) traçadas apenas para a dilatação a partir do 1º registro com ≥ 4 cm.
+                        Preenchimento da esquerda para a direita. Linhas de Alerta e Ação (+4h) traçadas apenas para a dilatação: a de Alerta começa 1 h após o 1º registro com ≥ 4 cm.
                     </p>
                 </div>
                 <!-- Legenda Rápida -->
@@ -720,11 +720,9 @@
             let alertStartDilation = 4;
 
             if (firstActive) {
-                alertStartHour = Math.max(0, (new Date(firstActive.time).getTime() - startTimeMs) / 3600000);
+                // Philpott / MS: a Linha de Alerta começa 1 hora após o 1º registro da fase ativa
+                alertStartHour = Math.max(0, (new Date(firstActive.time).getTime() - startTimeMs) / 3600000) + 1;
                 alertStartDilation = Number(firstActive.dilation);
-            } else if (sorted.length > 0 && Number(sorted[0].dilation) >= 4) {
-                alertStartHour = 0;
-                alertStartDilation = Number(sorted[0].dilation);
             }
 
             return { startTimeMs, alertStartHour, alertStartDilation, hasActiveStart: !!firstActive };
@@ -1025,6 +1023,8 @@
                         }
                         c.restore();
                     };
+
+                    if (!ref.hasActiveStart) { c.restore(); return; }
 
                     // Linha de Alerta (sólida âmbar)
                     drawRefLine(startH, startD, startH + hoursToTen, 10, '#d97706', 'Linha de Alerta', -8);
@@ -1686,7 +1686,7 @@
                         notes: 'Amniorrexe espontânea com líquido claro.'
                     },
                     {
-                        id: 'ex_4', time: addHours(3.5), dilation: 6.5, deLee: '-1', bcf: '148',
+                        id: 'ex_4', time: addHours(3.5), dilation: 6, deLee: '-1', bcf: '148',
                         membranes: 'R/C', contractionsFreq: '3', contractionsInt: 'Moderada',
                         oxytocin: '4 mUI/min', pa: '124/82', fc: '88', temp: '36.6',
                         notes: 'Desaceleração da dilatação (cruzou linha de alerta). Iniciada ocitocina em dose baixa.'
