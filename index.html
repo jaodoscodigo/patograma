@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Partograma Digital — Acompanhamento Obstétrico</title>
+    <meta name="description" content="Registro gráfico, acompanhamento e impressão do Partograma (Fase Ativa do Trabalho de Parto).">
+    <meta property="og:title" content="Partograma Digital — Acompanhamento Obstétrico">
+    <meta property="og:description" content="Registro gráfico, acompanhamento e impressão do Partograma (Fase Ativa do Trabalho de Parto).">
+    <meta name="theme-color" id="themeColorMeta" content="#134e4a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Partograma">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js via CDN -->
@@ -15,6 +26,7 @@
     <!-- Configuração de Tema Tailwind -->
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
@@ -35,6 +47,21 @@
                 }
             }
         }
+    </script>
+    <!-- Prevenção de flash (FOUC) do modo escuro -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('partograma_theme_v1');
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var dark = saved === 'dark' || (!saved && prefersDark);
+                if (dark) {
+                    document.documentElement.classList.add('dark');
+                    var meta = document.getElementById('themeColorMeta');
+                    if (meta) meta.setAttribute('content', '#0f172a');
+                }
+            } catch (e) {}
+        })();
     </script>
     <style>
         body {
@@ -57,13 +84,179 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
-        /* Estilos de impressão otimizados para A4 Paisagem */
+
+        /* ================= MODO ESCURO ================= */
+        html.dark {
+            color-scheme: dark;
+        }
+        html.dark body {
+            background-color: #020617;
+            color: #e2e8f0;
+        }
+        html.dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        html.dark ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        html.dark header {
+            background-color: #0f172a;
+            border-bottom: 1px solid #1e293b;
+        }
+        html.dark section.bg-white,
+        html.dark .dark-surface {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        html.dark #entryModal .bg-white,
+        html.dark #clearModal .bg-white,
+        html.dark #iosInstallModal .bg-white {
+            background-color: #0f172a !important;
+            border-color: #334155 !important;
+        }
+        html.dark .border-slate-100 {
+            border-color: #1e293b !important;
+        }
+        html.dark .border-slate-200 {
+            border-color: #334155 !important;
+        }
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #1e293b !important;
+        }
+        html.dark .bg-slate-50 {
+            background-color: #1e293b !important;
+        }
+        html.dark .text-teal-900 {
+            color: #5eead4 !important;
+        }
+        html.dark .text-teal-800 {
+            color: #2dd4bf !important;
+        }
+        html.dark .text-teal-600 {
+            color: #2dd4bf !important;
+        }
+        html.dark .text-slate-900 {
+            color: #f1f5f9 !important;
+        }
+        html.dark .text-slate-700 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-600 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-slate-400 {
+            color: #64748b !important;
+        }
+        html.dark .text-blue-600,
+        html.dark .text-blue-700 {
+            color: #60a5fa !important;
+        }
+        html.dark .text-amber-600 {
+            color: #fbbf24 !important;
+        }
+        html.dark .text-purple-700 {
+            color: #c084fc !important;
+        }
+        html.dark .text-emerald-700 {
+            color: #34d399 !important;
+        }
+        html.dark .text-rose-600 {
+            color: #fb7185 !important;
+        }
+        html.dark .text-rose-700 {
+            color: #fda4af !important;
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f1f5f9 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #64748b !important;
+        }
+        html.dark select option {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        html.dark #recordsTableBody tr:hover {
+            background-color: rgba(30, 41, 59, 0.7) !important;
+        }
+        html.dark #quickRow {
+            background-color: rgba(19, 78, 74, 0.25) !important;
+            border-top-color: #0f766e !important;
+        }
+        html.dark .legend-delee-dot {
+            background-color: #0f172a !important;
+            border-color: #c084fc !important;
+        }
+        /* Alertas clínicos e badges no modo escuro */
+        html.dark #clinicalAlertsContainer .bg-rose-50 {
+            background-color: rgba(136, 19, 55, 0.35) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+            color: #ffe4e6 !important;
+        }
+        html.dark #clinicalAlertsContainer .bg-amber-50 {
+            background-color: rgba(120, 53, 15, 0.35) !important;
+            border-color: rgba(245, 158, 11, 0.45) !important;
+            color: #fef3c7 !important;
+        }
+        html.dark .bg-rose-100 {
+            background-color: rgba(190, 18, 60, 0.28) !important;
+            border-color: rgba(251, 113, 133, 0.4) !important;
+            color: #fecdd3 !important;
+        }
+        html.dark .bg-amber-100 {
+            background-color: rgba(180, 83, 9, 0.28) !important;
+            border-color: rgba(251, 191, 36, 0.4) !important;
+            color: #fde68a !important;
+        }
+        html.dark .bg-sky-100 {
+            background-color: rgba(3, 105, 161, 0.28) !important;
+            color: #bae6fd !important;
+        }
+        html.dark .bg-slate-100 {
+            background-color: #334155 !important;
+            color: #e2e8f0 !important;
+        }
+        html.dark .hover\:bg-slate-100:hover {
+            background-color: #1e293b !important;
+        }
+        html.dark .hover\:bg-teal-50:hover {
+            background-color: rgba(20, 184, 166, 0.16) !important;
+        }
+        html.dark .hover\:bg-rose-50:hover {
+            background-color: rgba(244, 63, 94, 0.16) !important;
+        }
+        html.dark #printHeaderBtn {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+        }
+        html.dark #printHeaderBtn:hover {
+            background-color: #334155;
+        }
+
+        /* Estilos de impressão otimizados para A4 Paisagem (sempre em tema claro) */
         @page {
             size: A4 landscape;
             margin: 8mm;
         }
         @media print {
-            body {
+            html,
+            html.dark {
+                color-scheme: light !important;
+            }
+            body,
+            html.dark body {
                 background-color: #ffffff !important;
                 color: #000000 !important;
                 font-size: 11px !important;
@@ -76,7 +269,10 @@
             .print-only {
                 display: block !important;
             }
-            .print-card {
+            .print-card,
+            html.dark section.bg-white {
+                background-color: #ffffff !important;
+                color: #0f172a !important;
                 box-shadow: none !important;
                 border: 1px solid #cbd5e1 !important;
                 border-radius: 6px !important;
@@ -84,6 +280,36 @@
                 margin-bottom: 8px !important;
                 padding: 10px !important;
             }
+            html.dark .border-slate-100,
+            html.dark .border-slate-200,
+            html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+                border-color: #e2e8f0 !important;
+            }
+            html.dark .bg-slate-50 {
+                background-color: #f8fafc !important;
+            }
+            html.dark .text-teal-900 { color: #134e4a !important; }
+            html.dark .text-teal-800 { color: #115e59 !important; }
+            html.dark .text-teal-600 { color: #0d9488 !important; }
+            html.dark .text-slate-900 { color: #0f172a !important; }
+            html.dark .text-slate-700 { color: #334155 !important; }
+            html.dark .text-slate-600 { color: #475569 !important; }
+            html.dark .text-slate-500 { color: #64748b !important; }
+            html.dark .text-slate-400 { color: #94a3b8 !important; }
+            html.dark .text-blue-600 { color: #2563eb !important; }
+            html.dark .text-blue-700 { color: #1d4ed8 !important; }
+            html.dark .text-amber-600 { color: #d97706 !important; }
+            html.dark .text-purple-700 { color: #7e22ce !important; }
+            html.dark .text-emerald-700 { color: #047857 !important; }
+            html.dark .text-rose-600 { color: #e11d48 !important; }
+            html.dark .text-rose-700 { color: #be123c !important; }
+            html.dark .bg-rose-100 { background-color: #ffe4e6 !important; color: #be123c !important; border-color: #fecdd3 !important; }
+            html.dark .bg-amber-100 { background-color: #fef3c7 !important; color: #92400e !important; border-color: #fde68a !important; }
+            html.dark .bg-sky-100 { background-color: #e0f2fe !important; color: #075985 !important; }
+            html.dark .bg-slate-100 { background-color: #f1f5f9 !important; color: #334155 !important; }
+            html.dark .legend-delee-dot { background-color: #ffffff !important; border-color: #7e22ce !important; }
+            html.dark #clinicalAlertsContainer .bg-rose-50 { background-color: #fff1f2 !important; border-color: #fecdd3 !important; color: #881337 !important; }
+            html.dark #clinicalAlertsContainer .bg-amber-50 { background-color: #fffbeb !important; border-color: #fde68a !important; color: #78350f !important; }
             .print-chart-container {
                 height: 290px !important;
                 width: 100% !important;
@@ -97,11 +323,13 @@
                 padding: 0 !important;
                 margin: 0 !important;
             }
-            input, select, textarea {
+            input, select, textarea,
+            html.dark input, html.dark select, html.dark textarea {
                 border: none !important;
                 border-bottom: 1px solid #94a3b8 !important;
                 border-radius: 0 !important;
                 background: transparent !important;
+                color: #000000 !important;
                 padding: 2px 4px !important;
                 box-shadow: none !important;
             }
@@ -138,13 +366,27 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <button id="installPwaBtn" onclick="installPwa()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-800 hover:bg-teal-700 border border-teal-500/50 text-teal-50 text-sm font-medium transition cursor-pointer" title="Instalar aplicativo no dispositivo">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                    </svg>
+                    Instalar App
+                </button>
+                <button id="themeToggleBtn" onclick="toggleTheme()" type="button" aria-label="Alternar modo escuro" title="Alternar modo escuro" class="inline-flex items-center justify-center p-2 rounded-lg bg-teal-800/90 hover:bg-teal-700 border border-teal-500/40 text-teal-100 transition cursor-pointer">
+                    <svg id="themeIconMoon" class="w-4 h-4 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+                    </svg>
+                    <svg id="themeIconSun" class="w-4 h-4 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+                    </svg>
+                </button>
                 <button onclick="focusQuickRow()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-teal-500 hover:bg-teal-400 text-teal-950 font-semibold text-sm transition shadow-sm cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                     </svg>
                     Novo Registro
                 </button>
-                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-teal-900 text-sm font-semibold transition shadow-sm cursor-pointer">
+                <button id="printHeaderBtn" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-slate-100 text-teal-900 text-sm font-semibold transition shadow-sm cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
                     </svg>
@@ -250,16 +492,27 @@
                         </svg>
                         Gráfico de Evolução — Dilatação &amp; Altura do Feto (De Lee / Hodge)
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">
-                        Preenchimento da esquerda para a direita. Linhas de Alerta e Ação (+4h) traçadas apenas para a dilatação: a de Alerta começa 1 h após o 1º registro com ≥ 4 cm.
+                    <p id="chartRuleSubtitle" class="text-xs text-slate-500 mt-0.5">
+                        Preenchimento da esquerda para a direita. Linhas de Alerta e Ação (+4h) traçadas apenas para a dilatação a partir do 1º registro com ≥ 4 cm (1 cm/h).
                     </p>
                 </div>
-                <!-- Legenda Rápida -->
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
-                    <span class="flex items-center gap-1.5"><span class="text-blue-600 font-bold text-sm leading-none">▲</span> Dilatação (cm)</span>
-                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-purple-700 bg-white inline-block"></span> De Lee / Hodge</span>
-                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-amber-600 inline-block"></span> Linha de Alerta</span>
-                    <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-red-700 inline-block"></span> Linha de Ação (+4h)</span>
+                <div class="flex flex-col sm:items-end gap-1.5">
+                    <!-- Legenda Rápida -->
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
+                        <span class="flex items-center gap-1.5"><span class="text-blue-600 font-bold text-sm leading-none">▲</span> Dilatação (cm)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-purple-700 bg-white inline-block legend-delee-dot"></span> De Lee / Hodge</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-amber-600 inline-block"></span> Linha de Alerta</span>
+                        <span class="flex items-center gap-1.5"><span class="w-4 border-t-2 border-red-700 inline-block"></span> Linha de Ação (+4h)</span>
+                    </div>
+                    <!-- Padrão de posicionamento da Linha de Alerta -->
+                    <div class="flex items-center gap-2 text-[11px] text-slate-500 no-print">
+                        <label for="alertLineMode" class="font-medium whitespace-nowrap">Início da Linha de Alerta:</label>
+                        <select id="alertLineMode" onchange="setAlertLineMode(this.value)"
+                            class="px-2 py-1 text-[11px] font-medium bg-slate-50 border border-slate-200 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500 cursor-pointer">
+                            <option value="oms">No 1º registro ≥ 4 cm (OMS)</option>
+                            <option value="ms">1h à direita do 1º registro (MS)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
@@ -346,7 +599,6 @@
                             <th class="py-3 px-2 font-semibold whitespace-nowrap">Bolsa / Líq.</th>
                             <th class="py-3 px-2 font-semibold whitespace-nowrap">Contrações (10')</th>
                             <th class="py-3 px-2 font-semibold whitespace-nowrap">Ocitocina</th>
-                            <th class="py-3 px-2 font-semibold whitespace-nowrap">Sinais Vitais</th>
                             <th class="py-3 px-3 font-semibold">Observações / Alertas</th>
                             <th class="py-3 px-3 font-semibold text-right no-print">Ações</th>
                         </tr>
@@ -363,28 +615,11 @@
                             <td class="py-2.5 px-2 align-top"><select id="quickMembranes" form="quickForm" aria-label="Bolsa e líquido" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:4.5rem"><option value="">—</option> <option value="I">I</option> <option value="R/C">R/C</option> <option value="R/M">R/M</option> <option value="R/S">R/S</option></select></td>
                             <td class="py-2.5 px-2 align-top"><div class="space-y-1"><select id="quickContractionsFreq" form="quickForm" aria-label="Contrações em 10 minutos" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:6rem"><option value="">—</option> <option value="0">0</option> <option value="1">1</option> <option value="2">2</option> <option value="3">3</option> <option value="4">4</option> <option value="5+">5 ou mais</option></select><select id="quickContractionsInt" form="quickForm" aria-label="Intensidade das contrações" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:6rem"><option value="">Intens.</option> <option value="Fraca">Fraca (&lt; 20s)</option> <option value="Moderada">Moderada (20–40s)</option> <option value="Forte">Forte (&gt; 40s)</option></select></div></td>
                             <td class="py-2.5 px-2 align-top"><input id="quickOxytocin" form="quickForm" aria-label="Ocitocina" type="text" placeholder="mUI/min" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:6rem"></td>
-                            <td class="py-2.5 px-2 align-top"><div class="space-y-1"><input id="quickPA" form="quickForm" aria-label="Pressão arterial" type="text" placeholder="PA" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:5rem"><input id="quickFC" form="quickForm" aria-label="Frequência cardíaca materna" type="number" placeholder="FC" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:5rem"><input id="quickTemp" form="quickForm" aria-label="Temperatura" type="number" step="0.1" placeholder="°C" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:5rem"></div></td>
                             <td class="py-2.5 px-2 align-top"><input id="quickNotes" form="quickForm" aria-label="Observações" type="text" placeholder="Observações" class="w-full px-2 py-1.5 text-sm bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500" style="min-width:10rem"></td>
                             <td class="py-2.5 px-2 align-top"><button type="submit" form="quickForm" class="px-3 py-1.5 rounded-md bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">Salvar</button></td>
                         </tr>
                     </tfoot>
                 </table>
-            </div>
-
-            <!-- Estado Vazio -->
-            <div id="emptyState" class="py-12 px-4 text-center hidden">
-                <div class="w-12 h-12 mx-auto rounded-full bg-teal-50 text-teal-600 flex items-center justify-center mb-3">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <p class="text-sm font-semibold text-slate-700">Nenhum exame registrado ainda</p>
-                <p class="text-xs text-slate-500 mt-1 mb-4">Preencha a linha acima e clique em Salvar, ou carregue um caso de exemplo para visualizar o partograma.</p>
-                <div class="flex items-center justify-center gap-2 no-print">
-                    <button onclick="loadExampleData()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer">
-                        Carregar Exemplo
-                    </button>
-                </div>
             </div>
         </section>
 
@@ -461,6 +696,7 @@
                             <label for="entryMembranes" class="block text-xs font-semibold text-slate-700 mb-1">Bolsa e Líquido Amniótico</label>
                             <select id="entryMembranes"
                                 class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
+                                <option value="">Não informado</option>
                                 <option value="I">I — Íntegra</option>
                                 <option value="R/C">R/C — Rota / Claro</option>
                                 <option value="R/M">R/M — Rota / Meconial</option>
@@ -501,29 +737,7 @@
                         </div>
                     </div>
 
-                    <!-- Linha 4: Sinais Vitais Maternos -->
-                    <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">Sinais Vitais Maternos</div>
-                        <div class="grid grid-cols-3 gap-3">
-                            <div>
-                                <label for="entryPA" class="block text-xs font-medium text-slate-600 mb-1">PA (mmHg)</label>
-                                <input id="entryPA" type="text" placeholder="120/80"
-                                    class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
-                            </div>
-                            <div>
-                                <label for="entryFC" class="block text-xs font-medium text-slate-600 mb-1">FC (bpm)</label>
-                                <input id="entryFC" type="number" placeholder="78"
-                                    class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
-                            </div>
-                            <div>
-                                <label for="entryTemp" class="block text-xs font-medium text-slate-600 mb-1">Temp (°C)</label>
-                                <input id="entryTemp" type="number" step="0.1" placeholder="36.5"
-                                    class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500/40 focus:border-teal-500">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Linha 5: Observações -->
+                    <!-- Linha 4: Observações -->
                     <div>
                         <label for="entryNotes" class="block text-xs font-semibold text-slate-700 mb-1">Observações / Medicações</label>
                         <textarea id="entryNotes" rows="2" placeholder="Analgesia, deambulação, condutas clínicas, etc."
@@ -566,6 +780,44 @@
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal de Instruções de Instalação no iOS (Safari) -->
+    <div id="iosInstallModal" class="fixed inset-0 z-50 hidden no-print" role="dialog" aria-modal="true" aria-labelledby="iosInstallTitle">
+        <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeIosInstallModal()"></div>
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 id="iosInstallTitle" class="text-base font-bold text-teal-900">Instalar no iPhone / iPad</h3>
+                    <button type="button" onclick="closeIosInstallModal()" aria-label="Fechar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <p class="text-sm text-slate-600 mb-3">Para adicionar o Partograma Digital à tela inicial no Safari:</p>
+                <ol class="space-y-2 text-sm text-slate-700 list-decimal list-inside">
+                    <li>Toque no botão <strong>Compartilhar</strong> na barra do navegador.</li>
+                    <li>Role as opções e toque em <strong>Adicionar à Tela de Início</strong>.</li>
+                    <li>Confirme tocando em <strong>Adicionar</strong> no canto superior direito.</li>
+                </ol>
+                <div class="mt-5 flex justify-end">
+                    <button type="button" onclick="closeIosInstallModal()" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition cursor-pointer">
+                        Entendi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Indicador de modo offline -->
+    <div id="offlineToast" class="fixed bottom-4 left-4 z-50 hidden no-print" role="status" aria-live="polite">
+        <div class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-amber-900/95 text-amber-50 border border-amber-500/40 shadow-lg text-xs font-medium backdrop-blur-sm">
+            <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M8.111 8.111A7.5 7.5 0 0119.5 12m-15 0c0-1.15.26-2.24.725-3.214m3.164 6.103a3.75 3.75 0 015.222 0M12 18.75h.008v.008H12v-.008z" />
+            </svg>
+            <span>Sem conexão — trabalhando offline com dados locais.</span>
         </div>
     </div>
 
@@ -633,6 +885,28 @@
             return '';
         }
 
+        // Utilitários de validação e segurança
+        function hasNumericValue(val) {
+            return val !== '' && val !== null && val !== undefined && String(val).trim() !== '' && !isNaN(Number(val));
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isValidDateStr(str) {
+            if (!str) return false;
+            const d = new Date(str);
+            if (isNaN(d.getTime())) return false;
+            const year = d.getFullYear();
+            return year >= 1970 && year <= 2100;
+        }
+
         // Salvar no localStorage
         function saveState() {
             try {
@@ -654,7 +928,27 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.patient && Array.isArray(parsed.entries)) {
-                        appState = parsed;
+                        appState = {
+                            patient: {
+                                name: parsed.patient.name || '',
+                                age: parsed.patient.age || '',
+                                gpa: parsed.patient.gpa || '',
+                                ig: parsed.patient.ig || '',
+                                record: parsed.patient.record || '',
+                                activePhaseStart: parsed.patient.activePhaseStart || ''
+                            },
+                            entries: parsed.entries
+                                .filter(e => {
+                                    if (!e || typeof e !== 'object' || !isValidDateStr(e.time) || !hasNumericValue(e.dilation)) return false;
+                                    const d = Number(e.dilation);
+                                    return d >= 0 && d <= 10;
+                                })
+                                .map((e, idx) => ({
+                                    ...e,
+                                    id: e.id ? String(e.id) : `rec_loaded_${idx}_${Date.now()}`,
+                                    dilation: Number(e.dilation)
+                                }))
+                        };
                         return;
                     }
                 }
@@ -697,20 +991,59 @@
         // Cálculos Clínicos (Tempo 0h, Linhas de Alerta e Ação)
         // ============================================================
         function getSortedEntries() {
-            return [...appState.entries].sort((a, b) => new Date(a.time) - new Date(b.time));
+            return [...appState.entries]
+                .filter(e => e && isValidDateStr(e.time) && hasNumericValue(e.dilation))
+                .sort((a, b) => new Date(a.time) - new Date(b.time));
         }
 
-        // Determina o marco zero (0h) do gráfico e o ponto inicial da Linha de Alerta
+        const LINE_MODE_KEY = 'partograma_line_mode_v1';
+
+        function getAlertLineMode() {
+            try {
+                const saved = localStorage.getItem(LINE_MODE_KEY);
+                return saved === 'ms' ? 'ms' : 'oms';
+            } catch (e) {
+                return 'oms';
+            }
+        }
+
+        function setAlertLineMode(mode) {
+            const normalized = mode === 'ms' ? 'ms' : 'oms';
+            try {
+                localStorage.setItem(LINE_MODE_KEY, normalized);
+            } catch (e) {}
+            syncAlertLineModeUi();
+            renderAll();
+        }
+
+        function syncAlertLineModeUi() {
+            const mode = getAlertLineMode();
+            const select = document.getElementById('alertLineMode');
+            if (select) select.value = mode;
+            const subtitle = document.getElementById('chartRuleSubtitle');
+            if (subtitle) {
+                subtitle.textContent = mode === 'ms'
+                    ? 'Preenchimento da esquerda para a direita. Linha de Alerta iniciada 1h à direita do 1º registro ≥ 4 cm (1 cm/h) e Linha de Ação 4h à direita (padrão MS).'
+                    : 'Preenchimento da esquerda para a direita. Linha de Alerta iniciada no 1º registro ≥ 4 cm (1 cm/h) e Linha de Ação 4h à direita (padrão OMS).';
+            }
+        }
+
+        // Determina o marco zero (0h) do gráfico, o limite direito (maxHour) e o ponto inicial da Linha de Alerta
         function getChartReference(sorted) {
+            const lineMode = getAlertLineMode();
+            const lineOffsetHours = lineMode === 'ms' ? 1 : 0;
+
             let startTimeMs = null;
-            if (appState.patient.activePhaseStart) {
-                const parsed = new Date(appState.patient.activePhaseStart).getTime();
-                if (!isNaN(parsed)) startTimeMs = parsed;
+            if (isValidDateStr(appState.patient.activePhaseStart)) {
+                startTimeMs = new Date(appState.patient.activePhaseStart).getTime();
             }
-            if (!startTimeMs && sorted.length > 0) {
-                startTimeMs = new Date(sorted[0].time).getTime();
+            if (sorted.length > 0) {
+                const earliestMs = new Date(sorted[0].time).getTime();
+                if (startTimeMs === null || earliestMs < startTimeMs) {
+                    startTimeMs = earliestMs;
+                }
             }
-            if (!startTimeMs) {
+            if (startTimeMs === null) {
                 startTimeMs = new Date().setMinutes(0, 0, 0);
             }
 
@@ -718,14 +1051,30 @@
             const firstActive = sorted.find(e => Number(e.dilation) >= 4);
             let alertStartHour = 0;
             let alertStartDilation = 4;
+            let actionEndHour = 0;
 
             if (firstActive) {
-                // Philpott / MS: a Linha de Alerta começa 1 hora após o 1º registro da fase ativa
-                alertStartHour = Math.max(0, (new Date(firstActive.time).getTime() - startTimeMs) / 3600000) + 1;
-                alertStartDilation = Number(firstActive.dilation);
+                const firstActiveHour = Math.max(0, (new Date(firstActive.time).getTime() - startTimeMs) / 3600000);
+                alertStartHour = firstActiveHour + lineOffsetHours;
+                alertStartDilation = Math.min(10, Number(firstActive.dilation));
+                const hoursToTen = Math.max(0, 10 - alertStartDilation);
+                actionEndHour = hoursToTen > 0 ? alertStartHour + 4 + hoursToTen : 0;
             }
 
-            return { startTimeMs, alertStartHour, alertStartDilation, hasActiveStart: !!firstActive };
+            const maxEntryHour = sorted.length > 0
+                ? Math.max(...sorted.map(e => (new Date(e.time).getTime() - startTimeMs) / 3600000))
+                : 0;
+            // Garante que a Linha de Ação inteira caiba até 10 cm sem ser cortada à direita (limite seguro de 168h / 7 dias)
+            const maxHour = Math.min(168, Math.max(16, Math.ceil(Math.max(maxEntryHour + 1, actionEndHour))));
+
+            return {
+                startTimeMs,
+                alertStartHour,
+                alertStartDilation,
+                hasActiveStart: !!firstActive,
+                lineMode,
+                maxHour
+            };
         }
 
         // Calcula o valor esperado da Linha de Alerta e Linha de Ação para uma hora X
@@ -738,25 +1087,28 @@
                 crossedAction: false
             };
 
-            const bcf = entry.bcf !== '' && entry.bcf !== null ? Number(entry.bcf) : null;
+            const bcf = hasNumericValue(entry.bcf) ? Number(entry.bcf) : null;
             if (bcf !== null) {
                 if (bcf < 110) flags.bcfLow = true;
                 if (bcf > 160) flags.bcfHigh = true;
             }
 
-            if (ref.hasActiveStart && Number(entry.dilation) >= 4) {
+            if (ref.hasActiveStart && ref.alertStartDilation < 10 && isValidDateStr(entry.time) && hasNumericValue(entry.dilation)) {
                 const hour = (new Date(entry.time).getTime() - ref.startTimeMs) / 3600000;
-                // Linha de Alerta: d(h) = alertStartDilation + (h - alertStartHour)
-                const alertExpected = ref.alertStartDilation + (hour - ref.alertStartHour);
-                // Linha de Ação: 4h à direita -> d(h) = alertStartDilation + (h - alertStartHour - 4)
-                const actionExpected = alertExpected - 4;
+                const dilation = Number(entry.dilation);
+                if (hour >= ref.alertStartHour) {
+                    // Linha de Alerta: d(h) = alertStartDilation + (h - alertStartHour)
+                    const alertExpected = ref.alertStartDilation + (hour - ref.alertStartHour);
+                    // Linha de Ação: 4h à direita -> d(h) = alertStartDilation + (h - alertStartHour - 4)
+                    const actionExpected = alertExpected - 4;
 
-                // Se dilatação atual estiver abaixo da linha (com pequena tolerância de ponto flutuante)
-                if (hour > ref.alertStartHour + 0.05 && Number(entry.dilation) < Math.min(10, alertExpected) - 0.05) {
-                    flags.crossedAlert = true;
-                }
-                if (hour > ref.alertStartHour + 4.05 && Number(entry.dilation) < Math.min(10, actionExpected) - 0.05) {
-                    flags.crossedAction = true;
+                    // Se dilatação atual estiver abaixo da linha (com pequena tolerância de ponto flutuante)
+                    if (hour > ref.alertStartHour + 0.05 && dilation < Math.min(10, alertExpected) - 0.05) {
+                        flags.crossedAlert = true;
+                    }
+                    if (hour > ref.alertStartHour + 4.05 && dilation < Math.min(10, actionExpected) - 0.05) {
+                        flags.crossedAction = true;
+                    }
                 }
             }
 
@@ -766,15 +1118,77 @@
         // ============================================================
         // Renderização Principal
         // ============================================================
-        function renderAll() {
+        function isDarkMode() {
+            return document.documentElement.classList.contains('dark');
+        }
+
+        function getChartTheme(forceLight = false) {
+            const dark = !forceLight && isDarkMode();
+            if (dark) {
+                return {
+                    dark: true,
+                    frameBorder: '#64748b',
+                    gridMain: '#334155',
+                    gridSub: '#1e293b',
+                    tickText: '#cbd5e1',
+                    axisTitleTeal: '#2dd4bf',
+                    axisTitleDilation: '#60a5fa',
+                    axisTitleDeLee: '#c084fc',
+                    axisTitleBcf: '#34d399',
+                    alertLine: '#f59e0b',
+                    actionLine: '#f87171',
+                    hodgeText: '#cbd5e1',
+                    hodgeLine: '#94a3b8',
+                    dilationLine: '#3b82f6',
+                    dilationBorder: '#93c5fd',
+                    deLeeLine: '#c084fc',
+                    deLeePointBg: '#0f172a',
+                    bcfBandFill: 'rgba(16, 185, 129, 0.16)',
+                    bcfLine: '#2dd4bf',
+                    bcfPointBorder: '#0f172a',
+                    tooltipBg: 'rgba(2, 6, 23, 0.96)',
+                    tooltipBorder: '#334155',
+                    contractionStrongBg: '#14b8a6',
+                    contractionStrongBorder: '#2dd4bf'
+                };
+            }
+            return {
+                dark: false,
+                frameBorder: '#334155',
+                gridMain: '#cbd5e1',
+                gridSub: '#e2e8f0',
+                tickText: '#334155',
+                axisTitleTeal: '#0f766e',
+                axisTitleDilation: '#1d4ed8',
+                axisTitleDeLee: '#7e22ce',
+                axisTitleBcf: '#047857',
+                alertLine: '#d97706',
+                actionLine: '#b91c1c',
+                hodgeText: '#475569',
+                hodgeLine: '#64748b',
+                dilationLine: '#2563eb',
+                dilationBorder: '#1d4ed8',
+                deLeeLine: '#7e22ce',
+                deLeePointBg: '#ffffff',
+                bcfBandFill: 'rgba(16, 185, 129, 0.09)',
+                bcfLine: '#0d9488',
+                bcfPointBorder: '#ffffff',
+                tooltipBg: 'rgba(15, 23, 42, 0.92)',
+                tooltipBorder: 'transparent',
+                contractionStrongBg: '#0f766e',
+                contractionStrongBorder: '#115e59'
+            };
+        }
+
+        function renderAll(forceLight = false) {
             const sorted = getSortedEntries();
             const ref = getChartReference(sorted);
 
             renderStatsAndAlerts(sorted, ref);
             renderTable(sorted, ref);
-            renderChart(sorted, ref);
-            renderBcfChart(sorted, ref);
-            renderContractionsChart(sorted, ref);
+            renderChart(sorted, ref, forceLight);
+            renderBcfChart(sorted, ref, forceLight);
+            renderContractionsChart(sorted, ref, forceLight);
 
             const pt = document.getElementById('printTimestamp');
             if (pt) {
@@ -788,9 +1202,10 @@
             const last = sorted.length > 0 ? sorted[sorted.length - 1] : null;
             document.getElementById('statLastDilation').textContent = last ? `${last.dilation} cm` : '—';
 
+            const lastBcfEntry = [...sorted].reverse().find(e => hasNumericValue(e.bcf));
             const lastBcfEl = document.getElementById('statLastBCF');
-            if (last && last.bcf !== '' && last.bcf !== null) {
-                const b = Number(last.bcf);
+            if (lastBcfEntry) {
+                const b = Number(lastBcfEntry.bcf);
                 lastBcfEl.textContent = `${b} bpm`;
                 lastBcfEl.className = (b < 110 || b > 160)
                     ? 'text-base font-bold text-rose-600'
@@ -863,25 +1278,24 @@
 
         function renderTable(sorted, ref) {
             const tbody = document.getElementById('recordsTableBody');
-            const emptyState = document.getElementById('emptyState');
             const quickTime = document.getElementById('quickTime');
             if (!quickTime.dataset.edited) quickTime.value = suggestNextTime();
 
             if (sorted.length === 0) {
                 tbody.innerHTML = '';
-                emptyState.classList.remove('hidden');
                 return;
             }
 
-            emptyState.classList.add('hidden');
             tbody.innerHTML = sorted.map(entry => {
                 const flags = evaluateEntryStatus(entry, ref);
-                const hodgeText = entry.deLee !== '' && entry.deLee !== null ? getHodgeLabel(entry.deLee) : '';
-                const deLeeText = entry.deLee !== '' && entry.deLee !== null
+                const hasDeLee = hasNumericValue(entry.deLee);
+                const hodgeText = hasDeLee ? getHodgeLabel(entry.deLee) : '';
+                const deLeeText = hasDeLee
                     ? `${formatDeLee(entry.deLee)}${hodgeText ? ` <span class="text-[10px] font-normal text-slate-400">(${hodgeText.replace('Hodge ', 'H-')})</span>` : ''}`
                     : '—';
 
-                const bcfVal = entry.bcf !== '' && entry.bcf !== null ? `${entry.bcf}` : '—';
+                const hasBcf = hasNumericValue(entry.bcf);
+                const bcfVal = hasBcf ? `${Number(entry.bcf)}` : '—';
                 const bcfBadge = (flags.bcfLow || flags.bcfHigh)
                     ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 border border-rose-200">${bcfVal} !</span>`
                     : `<span class="font-medium text-slate-700">${bcfVal}</span>`;
@@ -893,15 +1307,9 @@
                     'R/S': '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-xs font-semibold">R/S</span>'
                 };
 
-                const contText = entry.contractionsFreq
-                    ? `${entry.contractionsFreq}x${entry.contractionsInt ? ` <span class="text-xs text-slate-500">(${entry.contractionsInt})</span>` : ''}`
+                const contText = entry.contractionsFreq !== '' && entry.contractionsFreq !== null && entry.contractionsFreq !== undefined
+                    ? `${escapeHtml(entry.contractionsFreq)}x${entry.contractionsInt ? ` <span class="text-xs text-slate-500">(${escapeHtml(entry.contractionsInt)})</span>` : ''}`
                     : '—';
-
-                const vitalsParts = [];
-                if (entry.pa) vitalsParts.push(`PA ${entry.pa}`);
-                if (entry.fc) vitalsParts.push(`FC ${entry.fc}`);
-                if (entry.temp) vitalsParts.push(`${entry.temp}°C`);
-                const vitalsText = vitalsParts.length > 0 ? vitalsParts.join(' • ') : '—';
 
                 let alertBadges = '';
                 if (flags.crossedAction) {
@@ -910,27 +1318,30 @@
                     alertBadges += `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">ALERTA</span>`;
                 }
 
+                const safeId = escapeHtml(entry.id);
+                const safeOxytocin = entry.oxytocin ? escapeHtml(entry.oxytocin) : '—';
+                const safeNotes = entry.notes ? escapeHtml(entry.notes) : '';
+
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-2.5 px-3 whitespace-nowrap font-semibold text-teal-900">${formatDateTimeShort(entry.time)}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap font-bold text-blue-700">${entry.dilation} cm</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap font-bold text-blue-700">${Number(entry.dilation)} cm</td>
                         <td class="py-2.5 px-2 whitespace-nowrap font-semibold text-purple-700">${deLeeText}</td>
                         <td class="py-2.5 px-2 whitespace-nowrap">${bcfBadge}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap">${membraneLabels[entry.membranes] || '—'}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap">${Object.prototype.hasOwnProperty.call(membraneLabels, entry.membranes) ? membraneLabels[entry.membranes] : '—'}</td>
                         <td class="py-2.5 px-2 whitespace-nowrap text-slate-700">${contText}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap text-slate-700 text-xs">${entry.oxytocin || '—'}</td>
-                        <td class="py-2.5 px-2 whitespace-nowrap text-slate-600 text-xs">${vitalsText}</td>
+                        <td class="py-2.5 px-2 whitespace-nowrap text-slate-700 text-xs">${safeOxytocin}</td>
                         <td class="py-2.5 px-3 text-xs text-slate-600 max-w-xs">
                             ${alertBadges}
-                            <span>${entry.notes || ''}</span>
+                            <span>${safeNotes}</span>
                         </td>
                         <td class="py-2.5 px-3 whitespace-nowrap text-right no-print">
-                            <button onclick="openEntryModal('${entry.id}')" title="Editar" class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition cursor-pointer">
+                            <button data-id="${safeId}" onclick="openEntryModal(this.dataset.id)" title="Editar" class="p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
                                 </svg>
                             </button>
-                            <button onclick="deleteEntry('${entry.id}')" title="Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+                            <button data-id="${safeId}" onclick="deleteEntry(this.dataset.id)" title="Excluir" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
                                 </svg>
@@ -941,8 +1352,9 @@
             }).join('');
         }
 
-        function renderChart(sorted, ref) {
+        function renderChart(sorted, ref, forceLight = false) {
             const ctx = document.getElementById('partogramChart').getContext('2d');
+            const theme = getChartTheme(forceLight);
 
             // Dados de Dilatação (eixo Y esquerdo)
             const dilationPoints = sorted.map(e => ({
@@ -953,7 +1365,7 @@
 
             // Dados de Descida / DeLee (eixo Y direito)
             const deLeePoints = sorted
-                .filter(e => e.deLee !== '' && e.deLee !== null)
+                .filter(e => hasNumericValue(e.deLee))
                 .map(e => ({
                     x: Math.max(0, (new Date(e.time).getTime() - ref.startTimeMs) / 3600000),
                     y: Number(e.deLee),
@@ -976,7 +1388,7 @@
                     c.save();
 
                     // Bordas superior (10 cm) e inferior (0 cm / Vulva) sólidas como no partograma clássico
-                    c.strokeStyle = '#334155';
+                    c.strokeStyle = theme.frameBorder;
                     c.lineWidth = 1.5;
                     [0, 10].forEach(val => {
                         const yPos = yDil.getPixelForValue(val);
@@ -986,8 +1398,9 @@
                         c.stroke();
                     });
 
-                    // Função auxiliar para desenhar diagonal e rótulo
+                    // Função auxiliar para desenhar diagonal, ponto inicial e rótulo
                     const drawRefLine = (x1, y1, x2, y2, color, label, labelOffsetY) => {
+                        if ((x2 - x1) <= 0) return;
                         const p1x = xScale.getPixelForValue(x1);
                         const p1y = yDil.getPixelForValue(y1);
                         const p2x = xScale.getPixelForValue(x2);
@@ -995,7 +1408,7 @@
 
                         c.save();
                         c.beginPath();
-                        c.rect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
+                        c.rect(chartArea.left - 1, chartArea.top - 1, chartArea.right - chartArea.left + 2, chartArea.bottom - chartArea.top + 2);
                         c.clip();
 
                         c.strokeStyle = color;
@@ -1005,32 +1418,46 @@
                         c.lineTo(p2x, p2y);
                         c.stroke();
 
-                        // Rótulo no meio do segmento visível
-                        const midX = (Math.max(x1, 0) + Math.min(x2, 16)) / 2;
-                        const slope = (x2 - x1) !== 0 ? (y2 - y1) / (x2 - x1) : 0;
-                        const midY = y1 + (midX - x1) * slope;
-                        const lx = xScale.getPixelForValue(midX);
-                        const ly = yDil.getPixelForValue(midY);
+                        // Marcador discreto do ponto inicial da linha
+                        c.fillStyle = color;
+                        c.beginPath();
+                        c.arc(p1x, p1y, 3.25, 0, Math.PI * 2);
+                        c.fill();
 
-                        if (midX >= 0 && midX <= 16 && x2 > 0 && x1 < 16) {
+                        // Rótulo no meio do segmento visível (apenas se houver espaço suficiente)
+                        const visStart = Math.max(x1, 0);
+                        const visEnd = Math.min(x2, ref.maxHour);
+                        const visibleSpan = visEnd - visStart;
+                        if (visibleSpan >= 1.8) {
+                            const midX = (visStart + visEnd) / 2;
+                            const slope = (y2 - y1) / (x2 - x1);
+                            const midY = y1 + (midX - x1) * slope;
+                            const lx = xScale.getPixelForValue(midX);
+                            const ly = yDil.getPixelForValue(midY);
                             const angle = Math.atan2(p2y - p1y, p2x - p1x);
+
                             c.translate(lx, ly);
                             c.rotate(angle);
                             c.font = '600 11px Inter, sans-serif';
-                            c.fillStyle = color;
                             c.textAlign = 'center';
+                            c.lineWidth = 4;
+                            c.lineJoin = 'round';
+                            c.strokeStyle = theme.dark ? '#0f172a' : '#ffffff';
+                            c.strokeText(label, 0, labelOffsetY);
+                            c.fillStyle = color;
                             c.fillText(label, 0, labelOffsetY);
                         }
                         c.restore();
                     };
 
-                    if (!ref.hasActiveStart) { c.restore(); return; }
+                    // Só traçar as Linhas de Alerta e Ação quando houver registro em fase ativa (>= 4 cm e < 10 cm)
+                    if (ref.hasActiveStart && hoursToTen > 0) {
+                        // Linha de Alerta (sólida âmbar)
+                        drawRefLine(startH, startD, startH + hoursToTen, 10, theme.alertLine, 'Linha de Alerta', -8);
 
-                    // Linha de Alerta (sólida âmbar)
-                    drawRefLine(startH, startD, startH + hoursToTen, 10, '#d97706', 'Linha de Alerta', -8);
-
-                    // Linha de Ação (+4 horas à direita, sólida vermelha escura)
-                    drawRefLine(startH + 4, startD, startH + 4 + hoursToTen, 10, '#b91c1c', 'Linha de Ação', 15);
+                        // Linha de Ação (+4 horas à direita, sólida vermelha)
+                        drawRefLine(startH + 4, startD, startH + 4 + hoursToTen, 10, theme.actionLine, 'Linha de Ação', 15);
+                    }
 
                     c.restore();
                 },
@@ -1055,12 +1482,12 @@
                     c.save();
                     // Título "Hodge"
                     c.font = '700 11px Inter, sans-serif';
-                    c.fillStyle = '#475569';
+                    c.fillStyle = theme.hodgeText;
                     c.textAlign = 'center';
                     c.fillText('Hodge', chart.width - 26, Math.max(14, chartArea.top - 10));
 
                     // Linha vertical principal
-                    c.strokeStyle = '#64748b';
+                    c.strokeStyle = theme.hodgeLine;
                     c.lineWidth = 1.5;
                     c.beginPath();
                     c.moveTo(bracketX, topY);
@@ -1069,7 +1496,7 @@
 
                     // Marcas e algarismos romanos
                     c.font = '600 11px Inter, sans-serif';
-                    c.fillStyle = '#475569';
+                    c.fillStyle = theme.hodgeText;
                     c.textAlign = 'left';
                     c.textBaseline = 'middle';
                     hodgeItems.forEach(item => {
@@ -1098,9 +1525,9 @@
                             label: 'Dilatação (cm)',
                             data: dilationPoints,
                             yAxisID: 'yDilation',
-                            borderColor: '#2563eb',
-                            backgroundColor: '#2563eb',
-                            pointBorderColor: '#1d4ed8',
+                            borderColor: theme.dilationLine,
+                            backgroundColor: theme.dilationLine,
+                            pointBorderColor: theme.dilationBorder,
                             pointBorderWidth: 1.5,
                             borderWidth: 2.5,
                             pointStyle: 'triangle',
@@ -1113,10 +1540,10 @@
                             label: 'Altura Fetal (De Lee)',
                             data: deLeePoints,
                             yAxisID: 'yDeLee',
-                            borderColor: '#7e22ce',
-                            backgroundColor: '#ffffff',
-                            pointBackgroundColor: '#ffffff',
-                            pointBorderColor: '#7e22ce',
+                            borderColor: theme.deLeeLine,
+                            backgroundColor: theme.deLeePointBg,
+                            pointBackgroundColor: theme.deLeePointBg,
+                            pointBorderColor: theme.deLeeLine,
                             borderWidth: 2,
                             borderDash: [4, 4],
                             pointStyle: 'circle',
@@ -1131,6 +1558,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: forceLight ? false : undefined,
                     layout: {
                         padding: {
                             top: 18,
@@ -1147,7 +1575,9 @@
                             display: false
                         },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            backgroundColor: theme.tooltipBg,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: theme.dark ? 1 : 0,
                             padding: 10,
                             cornerRadius: 8,
                             callbacks: {
@@ -1172,10 +1602,10 @@
                         x: {
                             type: 'linear',
                             min: 0,
-                            max: 16,
+                            max: ref.maxHour,
                             ticks: {
                                 stepSize: 1,
-                                color: '#334155',
+                                color: theme.tickText,
                                 font: { size: 11, weight: '500' },
                                 callback: function(value) {
                                     const realDate = new Date(ref.startTimeMs + value * 3600000);
@@ -1184,13 +1614,12 @@
                                 }
                             },
                             grid: {
-                                color: '#cbd5e1',
-                                tickBorderDash: [3, 3]
+                                color: theme.gridMain
                             },
                             title: {
                                 display: true,
                                 text: 'Tempo (horas) e Horário Real',
-                                color: '#0f766e',
+                                color: theme.axisTitleTeal,
                                 font: { size: 11, weight: '600' }
                             }
                         },
@@ -1201,17 +1630,17 @@
                             max: 10,
                             ticks: {
                                 stepSize: 1,
-                                color: '#1d4ed8',
+                                color: theme.axisTitleDilation,
                                 font: { size: 11, weight: '600' },
                                 callback: v => `${v} cm`
                             },
                             grid: {
-                                color: '#cbd5e1'
+                                color: theme.gridMain
                             },
                             title: {
                                 display: true,
                                 text: 'Dilatação Cervical (cm)',
-                                color: '#1d4ed8',
+                                color: theme.axisTitleDilation,
                                 font: { size: 11, weight: '600' }
                             }
                         },
@@ -1223,7 +1652,7 @@
                             reverse: true,
                             ticks: {
                                 stepSize: 1,
-                                color: '#7e22ce',
+                                color: theme.axisTitleDeLee,
                                 font: { size: 11, weight: '600' },
                                 callback: v => v === -5 ? '' : formatDeLee(v)
                             },
@@ -1233,7 +1662,7 @@
                             title: {
                                 display: true,
                                 text: 'De Lee',
-                                color: '#7e22ce',
+                                color: theme.axisTitleDeLee,
                                 font: { size: 11, weight: '600' }
                             }
                         }
@@ -1242,14 +1671,15 @@
             });
         }
 
-        function buildTimeXAxis(ref) {
+        function buildTimeXAxis(ref, theme) {
+            const t = theme || getChartTheme(false);
             return {
                 type: 'linear',
                 min: 0,
-                max: 16,
+                max: ref.maxHour,
                 ticks: {
                     stepSize: 1,
-                    color: '#334155',
+                    color: t.tickText,
                     font: { size: 11, weight: '500' },
                     callback: function(value) {
                         const realDate = new Date(ref.startTimeMs + value * 3600000);
@@ -1258,22 +1688,23 @@
                     }
                 },
                 grid: {
-                    color: '#e2e8f0'
+                    color: t.gridSub
                 },
                 title: {
                     display: true,
                     text: 'Tempo de Evolução (horas) e Horário Real',
-                    color: '#0f766e',
+                    color: t.axisTitleTeal,
                     font: { size: 11, weight: '600' }
                 }
             };
         }
 
-        function renderBcfChart(sorted, ref) {
+        function renderBcfChart(sorted, ref, forceLight = false) {
             const ctx = document.getElementById('bcfChart').getContext('2d');
+            const theme = getChartTheme(forceLight);
 
             const bcfPoints = sorted
-                .filter(e => e.bcf !== '' && e.bcf !== null && !isNaN(Number(e.bcf)))
+                .filter(e => hasNumericValue(e.bcf))
                 .map(e => ({
                     x: Math.max(0, (new Date(e.time).getTime() - ref.startTimeMs) / 3600000),
                     y: Number(e.bcf),
@@ -1303,7 +1734,7 @@
 
                     c.save();
                     if (bottom > top) {
-                        c.fillStyle = 'rgba(16, 185, 129, 0.09)';
+                        c.fillStyle = theme.bcfBandFill;
                         c.fillRect(chartArea.left, top, chartArea.right - chartArea.left, bottom - top);
                     }
 
@@ -1331,10 +1762,10 @@
                         {
                             label: 'BCF (bpm)',
                             data: bcfPoints,
-                            borderColor: '#0d9488',
+                            borderColor: theme.bcfLine,
                             backgroundColor: '#059669',
                             pointBackgroundColor: pointColors,
-                            pointBorderColor: '#ffffff',
+                            pointBorderColor: theme.bcfPointBorder,
                             pointBorderWidth: 1.5,
                             borderWidth: 2.5,
                             pointRadius: pointRadii,
@@ -1347,6 +1778,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: forceLight ? false : undefined,
                     interaction: {
                         mode: 'nearest',
                         axis: 'x',
@@ -1355,7 +1787,9 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            backgroundColor: theme.tooltipBg,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: theme.dark ? 1 : 0,
                             padding: 10,
                             cornerRadius: 8,
                             callbacks: {
@@ -1376,7 +1810,7 @@
                         }
                     },
                     scales: {
-                        x: buildTimeXAxis(ref),
+                        x: buildTimeXAxis(ref, theme),
                         y: {
                             type: 'linear',
                             position: 'left',
@@ -1384,17 +1818,17 @@
                             max: yMax,
                             ticks: {
                                 stepSize: 10,
-                                color: '#047857',
+                                color: theme.axisTitleBcf,
                                 font: { size: 11, weight: '600' },
                                 callback: v => `${v}`
                             },
                             grid: {
-                                color: '#cbd5e1'
+                                color: theme.gridMain
                             },
                             title: {
                                 display: true,
                                 text: 'BCF (bpm)',
-                                color: '#047857',
+                                color: theme.axisTitleBcf,
                                 font: { size: 11, weight: '600' }
                             }
                         }
@@ -1403,13 +1837,14 @@
             });
         }
 
-        function renderContractionsChart(sorted, ref) {
+        function renderContractionsChart(sorted, ref, forceLight = false) {
             const ctx = document.getElementById('contractionsChart').getContext('2d');
+            const theme = getChartTheme(forceLight);
 
             const intensityStyles = {
                 'Fraca': { bg: '#38bdf8', border: '#0284c7', label: 'Fraca (< 20s)' },
                 'Moderada': { bg: '#f59e0b', border: '#d97706', label: 'Moderada (20–40s)' },
-                'Forte': { bg: '#0f766e', border: '#115e59', label: 'Forte (> 40s)' }
+                'Forte': { bg: theme.contractionStrongBg, border: theme.contractionStrongBorder, label: 'Forte (> 40s)' }
             };
 
             const contractionPoints = sorted
@@ -1444,15 +1879,18 @@
                             borderColor: contractionPoints.map(p => p.borderColor),
                             borderWidth: 1.5,
                             borderRadius: 6,
-                            borderSkipped: false,
-                            barThickness: 26,
-                            maxBarThickness: 32
+                            borderSkipped: 'bottom',
+                            barThickness: (c) => {
+                                const w = c.chart.chartArea ? c.chart.chartArea.width : 600;
+                                return Math.max(8, Math.min(26, Math.floor(w / (ref.maxHour * 1.6))));
+                            }
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    animation: forceLight ? false : undefined,
                     interaction: {
                         mode: 'nearest',
                         axis: 'x',
@@ -1461,7 +1899,9 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                            backgroundColor: theme.tooltipBg,
+                            borderColor: theme.tooltipBorder,
+                            borderWidth: theme.dark ? 1 : 0,
                             padding: 10,
                             cornerRadius: 8,
                             callbacks: {
@@ -1482,7 +1922,7 @@
                         }
                     },
                     scales: {
-                        x: buildTimeXAxis(ref),
+                        x: buildTimeXAxis(ref, theme),
                         y: {
                             type: 'linear',
                             position: 'left',
@@ -1490,17 +1930,17 @@
                             max: 6,
                             ticks: {
                                 stepSize: 1,
-                                color: '#0f766e',
+                                color: theme.axisTitleTeal,
                                 font: { size: 11, weight: '600' },
                                 callback: v => v === 5 ? '5+' : (v <= 4 ? `${v}` : '')
                             },
                             grid: {
-                                color: '#cbd5e1'
+                                color: theme.gridMain
                             },
                             title: {
                                 display: true,
                                 text: 'Contrações / 10 min',
-                                color: '#0f766e',
+                                color: theme.axisTitleTeal,
                                 font: { size: 11, weight: '600' }
                             }
                         }
@@ -1525,15 +1965,12 @@
                     document.getElementById('entryId').value = entry.id;
                     document.getElementById('entryTime').value = entry.time;
                     document.getElementById('entryDilation').value = entry.dilation;
-                    document.getElementById('entryDeLee').value = entry.deLee !== null ? entry.deLee : '';
-                    document.getElementById('entryBCF').value = entry.bcf !== null ? entry.bcf : '';
-                    document.getElementById('entryMembranes').value = entry.membranes || 'I';
-                    document.getElementById('entryContractionsFreq').value = entry.contractionsFreq || '';
+                    document.getElementById('entryDeLee').value = hasNumericValue(entry.deLee) ? entry.deLee : '';
+                    document.getElementById('entryBCF').value = hasNumericValue(entry.bcf) ? entry.bcf : '';
+                    document.getElementById('entryMembranes').value = entry.membranes || '';
+                    document.getElementById('entryContractionsFreq').value = (entry.contractionsFreq !== undefined && entry.contractionsFreq !== null && entry.contractionsFreq !== '') ? String(entry.contractionsFreq) : '';
                     document.getElementById('entryContractionsInt').value = entry.contractionsInt || '';
                     document.getElementById('entryOxytocin').value = entry.oxytocin || '';
-                    document.getElementById('entryPA').value = entry.pa || '';
-                    document.getElementById('entryFC').value = entry.fc || '';
-                    document.getElementById('entryTemp').value = entry.temp || '';
                     document.getElementById('entryNotes').value = entry.notes || '';
                 }
             } else {
@@ -1543,7 +1980,7 @@
                 let defaultDate = new Date();
                 if (sorted.length > 0) {
                     defaultDate = new Date(new Date(sorted[sorted.length - 1].time).getTime() + 3600000);
-                } else if (appState.patient.activePhaseStart) {
+                } else if (isValidDateStr(appState.patient.activePhaseStart)) {
                     defaultDate = new Date(appState.patient.activePhaseStart);
                 }
                 document.getElementById('entryTime').value = toLocalDatetimeInput(defaultDate);
@@ -1560,20 +1997,29 @@
             e.preventDefault();
             const quick = e.target.id === 'quickForm';
             const p = quick ? 'quick' : 'entry';
-            const id = (!quick && document.getElementById('entryId').value) || `rec_${Date.now()}`;
+            const id = (!quick && document.getElementById('entryId').value) || `rec_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+            const timeVal = document.getElementById(p + 'Time').value;
+            const dilationVal = parseFloat(document.getElementById(p + 'Dilation').value);
+            const rawBcf = document.getElementById(p + 'BCF').value.trim();
+            if (!isValidDateStr(timeVal) || isNaN(dilationVal) || dilationVal < 0 || dilationVal > 10) {
+                return;
+            }
+            if (rawBcf !== '') {
+                const bcfNum = Number(rawBcf);
+                if (isNaN(bcfNum) || bcfNum < 40 || bcfNum > 240) {
+                    return;
+                }
+            }
             const newEntry = {
                 id,
-                time: document.getElementById(p + 'Time').value,
-                dilation: parseFloat(document.getElementById(p + 'Dilation').value),
+                time: timeVal,
+                dilation: dilationVal,
                 deLee: document.getElementById(p + 'DeLee').value,
-                bcf: document.getElementById(p + 'BCF').value,
+                bcf: rawBcf,
                 membranes: document.getElementById(p + 'Membranes').value,
                 contractionsFreq: document.getElementById(p + 'ContractionsFreq').value,
                 contractionsInt: document.getElementById(p + 'ContractionsInt').value,
                 oxytocin: document.getElementById(p + 'Oxytocin').value.trim(),
-                pa: document.getElementById(p + 'PA').value.trim(),
-                fc: document.getElementById(p + 'FC').value,
-                temp: document.getElementById(p + 'Temp').value,
                 notes: document.getElementById(p + 'Notes').value.trim()
             };
 
@@ -1604,7 +2050,7 @@
             let date = new Date();
             if (sorted.length > 0) {
                 date = new Date(new Date(sorted[sorted.length - 1].time).getTime() + 3600000);
-            } else if (appState.patient.activePhaseStart) {
+            } else if (isValidDateStr(appState.patient.activePhaseStart)) {
                 date = new Date(appState.patient.activePhaseStart);
             }
             return toLocalDatetimeInput(date);
@@ -1686,7 +2132,7 @@
                         notes: 'Amniorrexe espontânea com líquido claro.'
                     },
                     {
-                        id: 'ex_4', time: addHours(3.5), dilation: 6, deLee: '-1', bcf: '148',
+                        id: 'ex_4', time: addHours(3.5), dilation: 6.5, deLee: '-1', bcf: '148',
                         membranes: 'R/C', contractionsFreq: '3', contractionsInt: 'Moderada',
                         oxytocin: '4 mUI/min', pa: '124/82', fc: '88', temp: '36.6',
                         notes: 'Desaceleração da dilatação (cruzou linha de alerta). Iniciada ocitocina em dose baixa.'
@@ -1711,12 +2157,160 @@
             renderAll();
         }
 
+        // ============================================================
+        // Tema Escuro / Claro
+        // ============================================================
+        const THEME_KEY = 'partograma_theme_v1';
+        let isPrintingLight = false;
+
+        function syncThemeMeta(dark) {
+            const meta = document.getElementById('themeColorMeta');
+            if (meta) meta.setAttribute('content', dark ? '#0f172a' : '#134e4a');
+            const btn = document.getElementById('themeToggleBtn');
+            if (btn) {
+                const label = dark ? 'Ativar modo claro' : 'Ativar modo escuro';
+                btn.setAttribute('aria-label', label);
+                btn.setAttribute('title', label);
+            }
+        }
+
+        function applyTheme(dark, rerender = true) {
+            document.documentElement.classList.toggle('dark', dark);
+            syncThemeMeta(dark);
+            try {
+                localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+            } catch (e) {}
+            if (rerender) renderAll();
+        }
+
+        function toggleTheme() {
+            applyTheme(!isDarkMode(), true);
+        }
+
+        // ============================================================
+        // PWA: Instalação, Service Worker e Status Offline
+        // ============================================================
+        let deferredInstallPrompt = null;
+
+        function isStandaloneMode() {
+            return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+                || window.navigator.standalone === true;
+        }
+
+        function isIosSafari() {
+            const ua = window.navigator.userAgent || '';
+            const isIOS = /iPad|iPhone|iPod/.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+            const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
+            return isIOS && isSafari;
+        }
+
+        function showInstallButton(show) {
+            const btn = document.getElementById('installPwaBtn');
+            if (btn) btn.classList.toggle('hidden', !show);
+        }
+
+        function openIosInstallModal() {
+            const modal = document.getElementById('iosInstallModal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeIosInstallModal() {
+            const modal = document.getElementById('iosInstallModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function installPwa() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                try {
+                    const choice = await deferredInstallPrompt.userChoice;
+                    if (choice && choice.outcome === 'accepted') {
+                        showInstallButton(false);
+                    }
+                } catch (e) {}
+                deferredInstallPrompt = null;
+                return;
+            }
+            if (isIosSafari() && !isStandaloneMode()) {
+                openIosInstallModal();
+            }
+        }
+
+        function setupPwa() {
+            if (isStandaloneMode()) {
+                showInstallButton(false);
+            } else if (isIosSafari()) {
+                showInstallButton(true);
+            }
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (!isStandaloneMode()) showInstallButton(true);
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                showInstallButton(false);
+                closeIosInstallModal();
+            });
+
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                const registerSw = () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+                if (document.readyState === 'complete') {
+                    registerSw();
+                } else {
+                    window.addEventListener('load', registerSw);
+                }
+            }
+        }
+
+        function updateOnlineStatus() {
+            const toast = document.getElementById('offlineToast');
+            if (toast) toast.classList.toggle('hidden', navigator.onLine);
+        }
+
+        // Fechar modais com tecla Escape
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeEntryModal();
+                closeClearModal();
+                closeIosInstallModal();
+            }
+        });
+
+        // Atualizar carimbo e garantir gráficos em tema claro durante impressão
+        window.addEventListener('beforeprint', () => {
+            const pt = document.getElementById('printTimestamp');
+            if (pt) {
+                pt.textContent = `Impresso em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
+            }
+            if (isDarkMode()) {
+                isPrintingLight = true;
+                renderAll(true);
+            }
+        });
+
+        window.addEventListener('afterprint', () => {
+            if (isPrintingLight) {
+                isPrintingLight = false;
+                renderAll(false);
+            }
+        });
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+
         // Inicialização
         window.addEventListener('DOMContentLoaded', () => {
+            syncThemeMeta(isDarkMode());
+            syncAlertLineModeUi();
             loadState();
             syncPatientInputsFromState();
             bindPatientInputListeners();
             renderAll();
+            setupPwa();
+            updateOnlineStatus();
         });
     </script>
 </body>
